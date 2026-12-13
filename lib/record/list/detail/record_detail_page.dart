@@ -10,15 +10,11 @@ import 'package:maplibre_gl/maplibre_gl.dart' show LatLng;
 import '../../../design_system/app_text_styles.dart';
 import '../../../design_system/inline_notice.dart';
 import '../../data/route_thumbnails.dart';
-import '../../../home/running/running_home_page.dart'
-    show
-        MapMarker,
-        MapMarkerKind,
-        MapZoom,
-        RouteWidth,
-        JumpMap,
-        JumpMapController;
+import '../../../map/jump_map.dart'
+    show MapMarker, MapMarkerKind, JumpMap, JumpMapController;
+import '../../../map/map_tokens.dart' show MapZoom, RouteWidth;
 import '../../models/running_record.dart';
+import '../../../common/run_format.dart';
 export '../../models/running_record.dart';
 
 // 기록 화면 색. 다크는 기록 시안 값 그대로, 라이트는 앱 라이트 색을 씁니다.

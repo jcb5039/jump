@@ -8,8 +8,9 @@ import '../../design_system/app_radius.dart';
 import '../../design_system/app_spacing.dart';
 import '../../home/running/running_home_page.dart'
     show RunningGoal, RunningGoalInput, RunningMode, RunningModeSegment;
-import '../../home/running/running_start_page.dart' show runningNumberStyle;
-import '../../record/models/running_record.dart' show clockText;
+import '../../design_system/app_text_styles.dart';
+import '../../design_system/app_sheet.dart';
+import '../../common/run_format.dart';
 import '../data/friend_store.dart';
 import '../data/together_store.dart';
 import '../widgets/friend_widgets.dart';

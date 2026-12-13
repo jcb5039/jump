@@ -13,7 +13,7 @@ import '../../friends/friends_feature.dart';
 import '../../friends/data/record_share.dart';
 import '../../friends/share/record_share_switch.dart';
 import '../../home/running/calorie_quest.dart';
-import '../../home/running/running_start_page.dart' show RunningConfig;
+import '../../home/running/running_config.dart' show RunningConfig;
 
 /// 러닝 설정. 기기에 저장되어 앱을 다시 켜도 유지되고, 러닝 시작 화면의 기본값으로 쓰입니다.
 class ProfileSettings extends ChangeNotifier {

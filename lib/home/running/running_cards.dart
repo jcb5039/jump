@@ -629,21 +629,6 @@ class _EndConfirmSheet extends StatelessWidget {
 TextStyle get _labelStyle =>
     TextStyle(fontSize: 12, color: AppColors.textSecondary);
 
-/// 러닝 숫자: Archivo 폭 75, 자릿수 고정.
-TextStyle runningNumberStyle(
-  double size, {
-  FontWeight weight = FontWeight.w700,
-  Color? color,
-}) => TextStyle(
-  fontFamily: AppTextStyles.numberFontFamily,
-  fontVariations: const [AppTextStyles.numberWidth],
-  fontFeatures: const [FontFeature.tabularFigures()],
-  fontSize: size,
-  fontWeight: weight,
-  height: 1,
-  color: color ?? AppColors.textPrimary,
-);
-
 /// 실시간 큰 숫자: 작은 화면 56, 기준 64, Pro Max 72, Android 60.
 double runningHeroSize(BuildContext context) {
   final size = MediaQuery.sizeOf(context);

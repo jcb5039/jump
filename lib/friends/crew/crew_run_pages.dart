@@ -10,6 +10,8 @@ import 'package:wakelock_plus/wakelock_plus.dart';
 
 import '../../design_system/app_colors.dart';
 import '../../design_system/inline_notice.dart';
+import '../../design_system/app_text_styles.dart';
+import '../../design_system/app_sheet.dart';
 import '../../home/running/running_home_page.dart'
     show
         GpsStatusChip,
@@ -27,7 +29,7 @@ import '../../record/list/detail/record_detail_page.dart' show RecordRouteMap;
 import '../../home/running/running_start_page.dart';
 import '../../profile/setting/profile_setting.dart';
 import '../../record/data/route_thumbnails.dart';
-import '../../record/models/running_record.dart' show clockText;
+import '../../common/run_format.dart';
 import '../data/crew_store.dart';
 import '../data/friend_store.dart';
 import '../widgets/friend_widgets.dart';

@@ -200,7 +200,7 @@ void main() {
         );
     final a = point(0, 0, 127), b = point(10, 30, 127.0003);
     final c = point(20, 30, 127.0004), d = point(30, 60, 127.0007);
-    final source = gps.RunningRecord(
+    final source = gps.RunningSessionResult(
       startedAt: start,
       endedAt: start.add(const Duration(seconds: 50)),
       distanceMeters: 60,
@@ -450,7 +450,7 @@ void main() {
           accuracy: 14,
         ),
     ];
-    final run = gps.RunningRecord(
+    final run = gps.RunningSessionResult(
       startedAt: start,
       endedAt: start.add(const Duration(seconds: 60)),
       distanceMeters: meters,

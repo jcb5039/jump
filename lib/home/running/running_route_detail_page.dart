@@ -7,7 +7,7 @@ part of 'running_result_page.dart';
 class RunningRouteDetailPage extends StatelessWidget {
   const RunningRouteDetailPage({super.key, required this.record});
 
-  final RunningRecord record;
+  final RunningSessionResult record;
 
   @override
   Widget build(BuildContext context) {
@@ -199,7 +199,7 @@ class RunningRouteDetailPage extends StatelessWidget {
 class _DateHeader extends StatelessWidget {
   const _DateHeader({required this.record, required this.places});
 
-  final RunningRecord record;
+  final RunningSessionResult record;
   final RunningPlaces? places;
 
   @override
@@ -236,7 +236,7 @@ class _DateHeader extends StatelessWidget {
 class _Timeline extends StatelessWidget {
   const _Timeline({required this.record, required this.places});
 
-  final RunningRecord record;
+  final RunningSessionResult record;
   final RunningPlaces? places;
 
   @override
@@ -311,7 +311,7 @@ class _Timeline extends StatelessWidget {
 class _TimeSection extends StatelessWidget {
   const _TimeSection({required this.record});
 
-  final RunningRecord record;
+  final RunningSessionResult record;
 
   @override
   Widget build(BuildContext context) {
@@ -413,7 +413,7 @@ class _TimeSection extends StatelessWidget {
 class _SpeedSection extends StatelessWidget {
   const _SpeedSection({required this.record});
 
-  final RunningRecord record;
+  final RunningSessionResult record;
 
   @override
   Widget build(BuildContext context) {
@@ -461,7 +461,7 @@ class _SpeedSection extends StatelessWidget {
 class _SplitSection extends StatelessWidget {
   const _SplitSection({required this.record});
 
-  final RunningRecord record;
+  final RunningSessionResult record;
 
   @override
   Widget build(BuildContext context) {
@@ -605,7 +605,7 @@ class _SplitSection extends StatelessWidget {
 class _CalorieSection extends StatelessWidget {
   const _CalorieSection({required this.record});
 
-  final RunningRecord record;
+  final RunningSessionResult record;
 
   @override
   Widget build(BuildContext context) {

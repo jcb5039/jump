@@ -66,7 +66,7 @@ void main() {
       meters: m,
       accuracy: 4,
     );
-    final record = gps.RunningRecord(
+    final record = gps.RunningSessionResult(
       startedAt: t0,
       endedAt: t0.add(const Duration(minutes: 3)),
       distanceMeters: 420.5,
@@ -162,7 +162,7 @@ void main() {
     RunDraftRecord short() {
       final t0 = DateTime(2026, 12, 11, 15, 10);
       return RunDraftRecord(
-        gps.RunningRecord(
+        gps.RunningSessionResult(
           startedAt: t0,
           endedAt: t0.add(const Duration(seconds: 40)),
           distanceMeters: 30,

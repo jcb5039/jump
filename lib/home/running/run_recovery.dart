@@ -2,16 +2,15 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../common/run_format.dart';
 import '../../design_system/app_colors.dart';
 import '../../design_system/app_motion.dart';
-import '../../friends/feed/feed_menu.dart'
-    show FriendSheetFrame, showFriendSheet;
-import '../../friends/widgets/friend_widgets.dart' show FriendSheetButton;
+import '../../design_system/app_sheet.dart';
 import '../../record/data/record_from_session.dart';
 import '../../record/data/record_places.dart';
 import '../../record/data/route_thumbnails.dart';
 import '../../record/data/running_record_store.dart';
-import '../../record/models/running_record.dart' as saved;
+import '../../record/models/running_record.dart';
 import 'run_draft.dart';
 import 'running_live_activity.dart';
 import 'running_result_page.dart';
@@ -100,7 +99,7 @@ Future<void> maybeRecoverRun(
 class RunRecoverySheet extends StatelessWidget {
   const RunRecoverySheet({super.key, required this.record});
 
-  final saved.RunningRecord record;
+  final RunningRecord record;
 
   @override
   Widget build(BuildContext context) => FriendSheetFrame(
@@ -127,7 +126,7 @@ class RunRecoverySheet extends StatelessWidget {
       ),
       const SizedBox(height: 16),
       Text(
-        '${record.dateLabel} ${saved.clockText(record.startedAt)}\n'
+        '${record.dateLabel} ${clockText(record.startedAt)}\n'
         '${record.distanceKm.toStringAsFixed(2)}km · ${record.durationLabel}',
         style: const TextStyle(
           fontSize: 17,

@@ -1,6 +1,6 @@
 import 'package:maplibre_gl/maplibre_gl.dart' show LatLng;
 
-import '../../home/running/running_start_page.dart' show resolveRunningPlaces;
+import '../../home/running/running_session.dart' show resolveRunningPlaces;
 import '../models/running_record.dart';
 import 'running_record_store.dart';
 

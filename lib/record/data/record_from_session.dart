@@ -1,8 +1,8 @@
-import '../../home/running/running_start_page.dart' as session;
+import '../../home/running/running_session.dart';
 import '../models/running_record.dart';
 
 /// Reuse the GPS team's calculations without generating additional points.
-RunningRecord recordFromSession(session.RunningRecord source) => RunningRecord(
+RunningRecord recordFromSession(RunningSessionResult source) => RunningRecord(
   id: 'run-${source.startedAt.microsecondsSinceEpoch}-${source.endedAt.microsecondsSinceEpoch}',
   startedAt: source.startedAt,
   finishedAt: source.endedAt,

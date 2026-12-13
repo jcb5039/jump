@@ -15,9 +15,10 @@ import '../../home/running/running_home_page.dart'
         RouteWidth,
         JumpMap,
         JumpMapController;
-import '../../home/running/running_start_page.dart' show runningNumberStyle;
+import '../../design_system/app_text_styles.dart';
+import '../../design_system/app_sheet.dart';
 import '../../record/list/detail/record_detail_page.dart' show RecordRouteMap;
-import '../../record/models/running_record.dart' show clockText, paceText;
+import '../../common/run_format.dart';
 import '../data/crew_store.dart';
 import '../data/friend_backend.dart' show FriendException;
 import '../widgets/friend_widgets.dart';

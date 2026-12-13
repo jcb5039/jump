@@ -18,6 +18,7 @@ import '../together/together_tab.dart'
     show TogetherAnsweredCard, TogetherRequestCard;
 import '../widgets/friend_widgets.dart';
 import '../../notifications/push_service.dart';
+import '../../common/run_format.dart';
 
 /// 알림 한 개: 언제 생겼는지와 그리는 방법.
 class _Notice {

@@ -2,6 +2,15 @@
 
 이 프로젝트의 중요한 결정을 남깁니다. 최근 항목이 위에 옵니다.
 
+## 2026-12-14
+
+- **기능 폴더끼리 서로 부르는 것을 줄이는 정리(화면·동작은 그대로, 사용자 승인)**. 5단계 안 가운데 1~3단계와 4단계의 절반을 했습니다. 앱 테스트 449개 통과.
+  - **1단계 공용으로 옮긴 것**: 러닝 숫자 글꼴 `runningNumberStyle` → [lib/design_system/app_text_styles.dart](lib/design_system/app_text_styles.dart), 아래에서 올라오는 창 `showFriendSheet`·`FriendSheetFrame`·`FriendSheetButton`(이름 그대로) → [lib/design_system/app_sheet.dart](lib/design_system/app_sheet.dart), 시각·페이스·걸린 시간 글자 `clockText`·`paceText`·`durationWords` → [lib/common/run_format.dart](lib/common/run_format.dart).
+  - **2단계**: `running_config.dart`·`running_session.dart`는 이제 딸린 파일(`part`)이 아니라 혼자 서는 파일입니다(`running_start_page.dart`가 다시 내보내서 예전처럼 가져다 써도 됨). 러닝이 끝난 결과 모델 이름을 `RunningRecord` → `RunningSessionResult`로 바꿔 저장용 `RunningRecord`와 구분하고 `as saved`·`as session` 별칭을 없앴습니다(저장 파일 형식 그대로). 위치 수신 설정 `runningLocationSettings`는 홈 화면 파일에서 `running_config.dart`로 옮겼습니다.
+  - **3단계 지도**: `jump_map.dart`를 [lib/map/](lib/map/)으로 옮기고 셋으로 나눴습니다. `jump_map.dart`(지도 화면·마커 그림), `jump_map_style.dart`(지도 스타일, 데이터 묶음 이름 `JumpMapSource`), `map_tokens.dart`(`MapPalette`·`MapZoom`·`RouteWidth`·`mapFloatingColor`). `running_home_page.dart`가 다시 내보냅니다. 기록 쪽(`record_detail_page.dart`, `route_thumbnails.dart`)은 홈 화면 대신 `lib/map/`을 직접 봅니다. 지도 위 버튼·칩(`running_map_widgets.dart`)은 홈 화면 상태를 써서 그대로 뒀습니다.
+  - **4단계**: 기록 저장소가 친구 기능을 직접 부르지 않습니다. `RunningRecordStore.onDeleted`에 `main.dart`가 `RecordShare.recordDeleted`를 연결합니다(이 연결이 빠지면 지운 기록이 친구 피드에 남으니 지우지 말 것).
+  - **하지 않은 것**: 기록 탭이 홈·마이 화면을 직접 여는 예비 경로 지우기(지금도 쓰이는지 사용자 확인 필요), `RecordRouteMap`을 기록 상세 파일에서 떼기(기록 화면 색도 같이 옮겨야 해서 따로), 지도가 아직 기대는 `home/running/friend_glide.dart`·`record/data/route_smoothing.dart` 옮기기, 5단계(큰 화면 나누기, 보류).
+
 ## 2026-12-12
 
 - **약관 세 개를 웹에 올렸습니다**(사용자 결정, 앱스토어 제출에 개인정보 처리방침 웹 주소가 필요해서). 이미 쓰는 Firebase의 웹 페이지 올리기(Hosting)를 썼고 새 가입·비용은 없습니다. 주소: 처리방침 `https://runnery-f0faf.web.app/privacy`(App Store Connect의 '개인정보 처리방침 URL' 칸에 넣을 주소), 이용약관 `/terms`, 위치기반서비스 약관 `/location`, 목록은 주소 맨 앞. 주소에 예전 이름 `runnery`가 들어가는 것은 Firebase 프로젝트 ID를 바꿀 수 없어서이고, 나중에 자체 도메인을 사면 붙일 수 있습니다.
