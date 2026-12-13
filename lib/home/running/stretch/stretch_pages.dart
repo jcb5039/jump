@@ -1147,24 +1147,28 @@ class _Stat extends StatelessWidget {
           ),
         ),
         const SizedBox(height: AppSpacing.space3),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.baseline,
-          textBaseline: TextBaseline.alphabetic,
-          children: [
-            Text(value, style: _number(36)),
-            if (unit != null) ...[
-              const SizedBox(width: AppSpacing.space1),
-              Text(
-                unit!,
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.textSecondary,
+        // 폰 글자 크기를 키워 칸보다 넓어지면 칸에 맞게 줄입니다(보통 크기에서는 그대로).
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            children: [
+              Text(value, style: _number(36)),
+              if (unit != null) ...[
+                const SizedBox(width: AppSpacing.space1),
+                Text(
+                  unit!,
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.textSecondary,
+                  ),
                 ),
-              ),
+              ],
             ],
-          ],
+          ),
         ),
       ],
     ),
