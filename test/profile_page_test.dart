@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:jump/app_version.dart';
 import 'package:jump/design_system/app_theme.dart';
 import 'package:jump/home/home_page.dart';
 import 'package:jump/profile/profile_mail_page.dart';
@@ -78,4 +79,24 @@ void main() {
       expect(tester.takeException(), null);
     });
   }
+
+  testWidgets('설정의 버전 줄은 설치된 앱 버전을 보여 준다', (tester) async {
+    final dir = Directory.systemTemp.createTempSync('jump_setting_');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final before = AppVersion.current;
+    addTearDown(() => AppVersion.current = before);
+    AppVersion.current = '1.2.3';
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.dark,
+        home: ProfileSettingPage(
+          settings: ProfileSettings(directory: () async => dir),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('버전'), 250);
+    expect(find.text('1.2.3'), findsOneWidget);
+    expect(tester.takeException(), null);
+  });
 }
