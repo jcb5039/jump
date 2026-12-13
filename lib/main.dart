@@ -9,9 +9,11 @@ import 'package:kakao_flutter_sdk_user/kakao_flutter_sdk_user.dart';
 import 'analytics/app_analytics.dart';
 import 'analytics/crash_report.dart';
 import 'app_start.dart';
+import 'app_version.dart';
 import 'design_system/app_colors.dart';
 import 'design_system/app_theme.dart';
 import 'design_system/keyboard_dismiss.dart';
+import 'design_system/text_scale_limit.dart';
 import 'firebase_options.dart';
 import 'friends/crew/crew_lead_notice.dart';
 import 'account/account_store.dart';
@@ -67,6 +69,8 @@ Future<void> main() async {
   AccountStore.instance.beforeLogout = PushService.instance.forget;
   // 첫 화면부터 저장된 화면 모드로 그리도록 설정을 먼저 읽습니다.
   await ProfileSettings.instance.load();
+  // 설정의 '버전' 줄에 보일 앱 버전.
+  await AppVersion.load();
   // 사용 통계: 설정을 읽은 뒤에 켜야 끈 사람의 기록이 나가지 않습니다. 연습 서버로 돌릴 때는 보내지 않습니다.
   if (!const bool.fromEnvironment('USE_EMULATOR')) {
     AppAnalytics.instance.attach(ProfileSettings.instance);
@@ -137,6 +141,8 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
     theme: AppTheme.current,
     // 입력칸 바깥(빈 곳·버튼)을 누르면 키보드를 내립니다.
     actions: keyboardDismissActions(),
+    // 폰 글자 크기를 아주 크게 해도 화면이 넘치지 않게 최대 1.2배까지만 키웁니다.
+    builder: limitTextScale,
     home: const AppStartPage(),
   );
 }
