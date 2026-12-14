@@ -100,6 +100,24 @@ void main() {
     expect((await b.load()).single.memo, '한강 러닝');
   });
 
+  test(
+    'deleting a synced record tells the listener, a local-only one does not',
+    () async {
+      final deleted = <String>[];
+      final synced = phone(dirA)..onDeleted = (id) async => deleted.add(id);
+      await synced.startSync(uid);
+      await synced.save(run('run-1'));
+      await synced.delete('run-1');
+      expect(deleted, ['run-1']);
+
+      final local = phone(dirB, sync: false)
+        ..onDeleted = (id) async => deleted.add(id);
+      await local.save(run('run-2'));
+      await local.delete('run-2');
+      expect(deleted, ['run-1']);
+    },
+  );
+
   test('a record deleted on one phone disappears from the other', () async {
     final a = phone(dirA), b = phone(dirB);
     await a.startSync(uid);

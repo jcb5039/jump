@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../design_system/app_colors.dart';
 import '../../design_system/inline_notice.dart';
-import '../../home/running/running_start_page.dart' show runningNumberStyle;
+import '../../design_system/app_text_styles.dart';
 import '../add/friend_add_page.dart';
 import '../calendar/friend_calendar_page.dart';
 import '../data/friend_store.dart';
@@ -12,6 +12,7 @@ import '../feed/feed_menu.dart';
 import '../together/together_new_page.dart';
 import '../widgets/friend_widgets.dart';
 import '../../design_system/empty_state.dart';
+import '../../design_system/app_sheet.dart';
 
 enum _MenuAction { together, delete, report, block }
 

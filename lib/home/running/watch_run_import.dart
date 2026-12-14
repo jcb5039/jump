@@ -8,8 +8,9 @@ import '../../account/account_store.dart';
 import '../../record/data/record_from_session.dart';
 import '../../record/data/record_places.dart';
 import '../../record/data/running_record_store.dart';
-import '../../record/models/running_record.dart' as saved;
-import 'running_start_page.dart';
+import '../../record/models/running_record.dart';
+import 'running_config.dart';
+import 'running_session.dart';
 
 /// 애플워치에서 시작해 워치 GPS로 기록한 러닝을 폰 기록으로 저장합니다.
 /// 워치는 끝난 러닝을 맡겨 보내고(폰이 멀리 있거나 꺼져 있어도 연결되면 전달), iOS 쪽이 파일로 둔 것을
@@ -55,7 +56,7 @@ class WatchRunImport {
       final key = item['key'];
       final run = item['run'];
       if (key is! String || run is! Map) continue;
-      final saved.RunningRecord record;
+      final RunningRecord record;
       try {
         record = recordFromSession(
           recordFromWatch(
@@ -80,7 +81,7 @@ class WatchRunImport {
   /// 워치가 보낸 기록을 폰의 끝난 러닝 모양으로 바꿉니다.
   /// 좌표 하나는 [위도, 경도, 시각(초), 운동 시간(초), 누적 거리(m), 오차(m)] 6개 숫자입니다.
   /// 앱이 꺼졌을 때 남긴 폰 러닝 임시 기록(run_draft.dart)도 같은 모양이라 함께 씁니다.
-  static RunningRecord recordFromWatch(
+  static RunningSessionResult recordFromWatch(
     Map<Object?, Object?> run, {
     required double weightKg,
   }) {
@@ -104,7 +105,7 @@ class WatchRunImport {
     }
 
     final diagnostics = run['diagnostics'];
-    return RunningRecord(
+    return RunningSessionResult(
       startedAt: time(run['startedAt']),
       endedAt: time(run['endedAt']),
       distanceMeters: number(run['distance']),

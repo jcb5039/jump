@@ -18,10 +18,12 @@ import 'firebase_options.dart';
 import 'friends/crew/crew_lead_notice.dart';
 import 'account/account_store.dart';
 import 'friends/data/crew_backend.dart';
+import 'friends/data/record_share.dart';
 import 'notifications/push_service.dart';
 import 'profile/setting/profile_setting.dart';
-import 'record/list/detail/record_detail_page.dart';
+import 'record/data/running_record_store.dart';
 import 'home/running/running_result_page.dart' show MapReachability;
+import 'record/widgets/record_route_map.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -67,6 +69,9 @@ Future<void> main() async {
   );
   // 로그아웃하면 이 폰으로 그 계정의 알림이 더 오지 않게 합니다.
   AccountStore.instance.beforeLogout = PushService.instance.forget;
+  // 기록을 지우면 친구 피드에 공유한 글도 내립니다.
+  RunningRecordStore.instance.onDeleted = (id) =>
+      RecordShare.instance.recordDeleted(id);
   // 첫 화면부터 저장된 화면 모드로 그리도록 설정을 먼저 읽습니다.
   await ProfileSettings.instance.load();
   // 설정의 '버전' 줄에 보일 앱 버전.

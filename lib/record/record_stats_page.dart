@@ -8,6 +8,7 @@ import 'data/record_stats.dart';
 import 'models/running_record.dart';
 import '../design_system/empty_state.dart';
 import '../home/running/stretch/stretch_pages.dart' show openRunStart;
+import '../common/run_format.dart';
 
 /// RecordListPageV2의 통계 본문. 주간·월간 합계를 지난 기간과 비교합니다.
 class RecordStatsView extends StatefulWidget {

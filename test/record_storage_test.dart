@@ -4,10 +4,11 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
-import 'package:jump/home/running/running_start_page.dart' as gps;
 import 'package:jump/record/data/record_from_session.dart';
 import 'package:jump/record/data/running_record_store.dart';
 import 'package:jump/record/models/running_record.dart';
+import 'package:jump/home/running/running_config.dart' as gps;
+import 'package:jump/home/running/running_session.dart' as gps;
 
 void main() {
   late Directory directory;
@@ -200,7 +201,7 @@ void main() {
         );
     final a = point(0, 0, 127), b = point(10, 30, 127.0003);
     final c = point(20, 30, 127.0004), d = point(30, 60, 127.0007);
-    final source = gps.RunningRecord(
+    final source = gps.RunningSessionResult(
       startedAt: start,
       endedAt: start.add(const Duration(seconds: 50)),
       distanceMeters: 60,
@@ -450,7 +451,7 @@ void main() {
           accuracy: 14,
         ),
     ];
-    final run = gps.RunningRecord(
+    final run = gps.RunningSessionResult(
       startedAt: start,
       endedAt: start.add(const Duration(seconds: 60)),
       distanceMeters: meters,

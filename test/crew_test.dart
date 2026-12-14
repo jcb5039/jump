@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -60,6 +62,25 @@ void main() {
       expect(b.crews.single.id, id);
       expect(crews.crewById[id]!.members, [minji.uid, haeun.uid]);
       expect(crews.messagesById[id]!.last.kind, CrewMessageKind.join);
+    });
+
+    test('바로 만들기는 초대 코드를 기다리지 않고 돌아오고, 코드와 초대는 뒤에서 이어져요', () async {
+      // 초대 코드 만들기(서버 함수)가 늦게 끝나는 서버.
+      final slow = _SlowCodeBackend(server)
+        ..clock = now
+        ..actor = minji.uid;
+      final a = CrewStore(backend: slow, me: () => minji, clock: () => tick);
+      final id = await a.createQuick('여의도 퇴근런', [haeun]);
+      await settle();
+      // 코드가 아직 없어도 크루는 만들어져 목록에 보여요.
+      expect(a.crews.single.id, id);
+      expect(slow.crewById[id]!.code, isNull);
+      expect(slow.invitesById, isEmpty);
+
+      slow.gate.complete();
+      await settle();
+      expect(slow.crewById[id]!.code, isNotNull);
+      expect(slow.invitesById.keys.single, '${id}_${haeun.uid}');
     });
 
     test('이름은 비우거나 20자를 넘길 수 없어요', () async {
@@ -757,4 +778,17 @@ void main() {
       expect(crews.crewById, isEmpty);
     });
   });
+}
+
+/// 초대 코드 만들기가 [gate]를 열 때까지 끝나지 않는 가짜 서버(쉬던 서버 함수가 켜지는 동안을 흉내 냅니다).
+class _SlowCodeBackend extends FakeCrewBackend {
+  _SlowCodeBackend(super.friends);
+
+  final gate = Completer<void>();
+
+  @override
+  Future<String> issueCode(String crewId) async {
+    await gate.future;
+    return super.issueCode(crewId);
+  }
 }

@@ -8,17 +8,17 @@ import '../account/account_store.dart';
 import '../design_system/app_colors.dart';
 import '../design_system/app_text_styles.dart';
 import '../home/home_page.dart';
-import '../home/running/running_home_page.dart'
-    show MapZoom, RouteWidth, JumpMap, JumpMapController;
 import '../login/login.dart';
 import '../record/data/running_record_store.dart';
 import '../record/models/running_record.dart';
 import '../record/list/record_list_page.dart';
-import '../record/list/detail/record_detail_page.dart' show RecordRouteMap;
 import 'edit/profile_edit_page.dart';
 import 'setting/change_password_page.dart';
 import 'setting/account_manage_pages.dart';
 import 'setting/profile_setting.dart';
+import '../map/jump_map.dart';
+import '../map/map_tokens.dart';
+import '../record/widgets/record_route_map.dart';
 
 /// 로그인한 계정(AccountStore)과 저장된 러닝 기록(RunningRecordStore)을 보여주는 내 정보.
 class ProfileMailPage extends StatefulWidget {

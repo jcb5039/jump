@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 
 import '../../design_system/app_colors.dart';
-import '../../home/running/running_start_page.dart' show runningNumberStyle;
-import '../../record/list/detail/record_detail_page.dart'
-    show MiniRunningRoute, RecordCoordinate, RecordRouteMap, clockText;
-import '../../record/models/running_record.dart' show RunningRecord, paceText;
+import '../../design_system/app_text_styles.dart';
+import '../../record/models/running_record.dart'
+    show RecordCoordinate, RunningRecord;
+import '../../common/run_format.dart';
 import '../data/friend_store.dart';
 import '../widgets/friend_widgets.dart';
+import '../../record/widgets/record_route_map.dart';
 
 /// 17-13~15 친구 달력(시안): 친구가 한 달 동안 공유한 러닝을 기록 탭 달력처럼 보여 줍니다.
 /// 공유하지 않은 기록은 서버에 없어 보이지 않습니다.

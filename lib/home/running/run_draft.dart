@@ -5,8 +5,8 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
 
-import 'running_start_page.dart';
 import 'watch_run_import.dart';
+import 'running_session.dart';
 
 /// 달리는 중인 러닝의 임시 기록. 러닝 기록은 '종료 → 저장'을 누를 때만 저장되므로,
 /// 그 전에 앱이 꺼지면(앱 전환 화면에서 밀어 끄기, 오류, iOS 메모리 정리, 배터리 방전) 기록이 사라집니다.
@@ -101,7 +101,7 @@ class RunDraft {
 
   /// 세션 기록을 워치 기록과 같은 JSON 모양으로 바꿉니다.
   @visibleForTesting
-  static String encode(RunningRecord r, {String? crewName}) {
+  static String encode(RunningSessionResult r, {String? crewName}) {
     double seconds(DateTime t) => t.microsecondsSinceEpoch / 1e6;
     double span(Duration d) => d.inMicroseconds / 1e6;
     List<double> flat(List<TrackPoint> points) => [
@@ -141,6 +141,6 @@ class RunDraft {
 class RunDraftRecord {
   const RunDraftRecord(this.record, {this.crewName});
 
-  final RunningRecord record;
+  final RunningSessionResult record;
   final String? crewName;
 }

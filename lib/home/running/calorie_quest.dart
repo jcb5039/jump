@@ -6,7 +6,9 @@ import '../../design_system/app_colors.dart';
 import '../../design_system/app_component_metrics.dart';
 import '../../design_system/app_radius.dart';
 import '../../design_system/app_spacing.dart';
+import '../../design_system/app_text_styles.dart';
 import 'running_start_page.dart';
+import 'running_config.dart';
 
 // ═════════════════════════════════════════════════════
 // 칼로리 퀘스트: 오늘(또는 이번 주) 태운 칼로리를 간식 10단계로 보여 줍니다.

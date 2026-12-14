@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:jump/home/running/running_result_page.dart';
 import 'package:jump/home/running/running_start_page.dart';
+import 'package:jump/home/running/running_session.dart';
 
 void main() {
   late DateTime clock;

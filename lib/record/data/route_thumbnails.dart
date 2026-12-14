@@ -5,7 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../../design_system/app_colors.dart';
-import '../../home/running/running_home_page.dart' show jumpThumbnailStyle;
+import '../../map/jump_map_style.dart' show jumpThumbnailStyle;
 import '../models/running_record.dart';
 import 'route_smoothing.dart';
 import 'running_record_store.dart';

@@ -1,4 +1,7 @@
-part of 'running_start_page.dart';
+import 'package:flutter/foundation.dart';
+import 'package:geolocator/geolocator.dart';
+
+import 'running_session.dart';
 
 // ═════════════════════════════════════════════════════
 // 기준값 · 계산 · 표기
@@ -235,3 +238,25 @@ abstract final class RunningFormat {
   /// 2026년 9월 28일 월요일
   static String fullDate(DateTime d) => '${d.year}년 ${monthDay(d)}';
 }
+
+/// 러닝용 GPS 설정. 1초 간격.
+/// [background]가 true면 화면이 꺼지거나 다른 앱으로 가도 위치를 계속 받습니다(러닝 중에만).
+LocationSettings runningLocationSettings({bool background = false}) =>
+    switch (defaultTargetPlatform) {
+      TargetPlatform.iOS => AppleSettings(
+        // 러닝 중에는 움직임 센서까지 함께 써서 경로를 부드럽게 다듬는 내비게이션용 정확도를 씁니다.
+        // best로 낮췄더니 경로가 지그재그로 흔들렸습니다. 다른 화면은 배터리를 아끼려고 best를 씁니다.
+        accuracy: background
+            ? LocationAccuracy.bestForNavigation
+            : LocationAccuracy.best,
+        activityType: ActivityType.fitness,
+        pauseLocationUpdatesAutomatically: false,
+        allowBackgroundLocationUpdates: background,
+        showBackgroundLocationIndicator: background,
+      ),
+      TargetPlatform.android => AndroidSettings(
+        accuracy: LocationAccuracy.best,
+        intervalDuration: const Duration(seconds: 1),
+      ),
+      _ => const LocationSettings(accuracy: LocationAccuracy.best),
+    };

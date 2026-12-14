@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import '../../design_system/app_colors.dart';
 import '../../design_system/inline_notice.dart';
 import '../../home/running/running_home_page.dart' show runningLocationActive;
-import '../../record/models/running_record.dart' show clockText;
+import '../../common/run_format.dart';
 import '../data/friend_store.dart';
 import '../data/together_store.dart';
 import '../widgets/friend_widgets.dart';

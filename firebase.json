@@ -8,6 +8,13 @@
   "database": {
     "rules": "database.rules.json"
   },
+  "hosting": {
+    "public": "hosting",
+    "cleanUrls": true,
+    "predeploy": [
+      "python3 tool/build_legal_site.py"
+    ]
+  },
   "functions": [
     {
       "source": "functions",

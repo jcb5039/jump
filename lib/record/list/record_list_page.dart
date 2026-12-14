@@ -16,6 +16,9 @@ import '../data/record_places.dart';
 import '../data/running_record_store.dart';
 import '../../design_system/empty_state.dart';
 import '../../home/running/stretch/stretch_pages.dart' show openRunStart;
+import '../../common/run_format.dart';
+import '../record_style.dart';
+import '../widgets/record_route_map.dart';
 
 /// 기록 탭. 이 폰에 저장된 러닝 기록을 보여 줍니다.
 class RecordListPageV2 extends StatefulWidget {

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'app_colors.dart';
+
 /// 출처: 02 원칙, 05 로고, 06 컴포넌트. 미명시 속성은 지정하지 않습니다.
 /// 폰트 파일·등록은 미포함. width는 fontSize가 아닌 가변 폰트 wdth 축입니다.
 abstract final class AppTextStyles {
@@ -56,3 +58,18 @@ abstract final class AppTextStyles {
   static const androidRunningNumberSize = 60.0;
   static const statLabelToNumberRatio = 1 / 8; // 원칙 페이지. 고정 크기와의 관계 미확정.
 }
+
+/// 러닝 숫자: Archivo 폭 75, 자릿수 고정.
+TextStyle runningNumberStyle(
+  double size, {
+  FontWeight weight = FontWeight.w700,
+  Color? color,
+}) => TextStyle(
+  fontFamily: AppTextStyles.numberFontFamily,
+  fontVariations: const [AppTextStyles.numberWidth],
+  fontFeatures: const [FontFeature.tabularFigures()],
+  fontSize: size,
+  fontWeight: weight,
+  height: 1,
+  color: color ?? AppColors.textPrimary,
+);

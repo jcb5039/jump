@@ -10,7 +10,7 @@ import '../../../design_system/app_radius.dart';
 import '../../../design_system/app_spacing.dart';
 import '../../../design_system/app_text_styles.dart';
 import '../running_home_page.dart';
-import '../running_start_page.dart' show WhiteButton, runningNumberStyle;
+import '../running_start_page.dart' show WhiteButton;
 import 'stretch_figure.dart';
 import '../../../profile/setting/profile_setting.dart';
 
