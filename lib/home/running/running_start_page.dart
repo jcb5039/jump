@@ -37,10 +37,9 @@ import '../../record/data/record_from_session.dart';
 import '../../record/data/record_places.dart';
 import '../../record/data/route_thumbnails.dart';
 import '../../record/data/running_record_store.dart';
-import '../../record/list/detail/record_detail_page.dart' show RecordRouteMap;
-
-export 'running_config.dart';
-export 'running_session.dart';
+import '../../map/jump_map.dart';
+import '../../map/map_tokens.dart';
+import '../../record/widgets/record_route_map.dart';
 
 part 'running_cards.dart';
 part 'running_widgets.dart';

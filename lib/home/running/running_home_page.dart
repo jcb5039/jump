@@ -20,10 +20,7 @@ import 'running_start_page.dart';
 import 'location_permission.dart';
 import '../../map/jump_map.dart';
 import '../../map/map_tokens.dart';
-
-export '../../map/jump_map.dart';
-export '../../map/jump_map_style.dart';
-export '../../map/map_tokens.dart';
+import 'running_config.dart';
 
 part 'running_home_start_sheet.dart';
 part 'running_countdown.dart';

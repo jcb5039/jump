@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:jump/record/list/record_list_page.dart';
 import 'package:jump/record/list/detail/record_detail_page.dart';
 import 'package:jump/record/record_calendar_page.dart';
+import 'package:jump/record/widgets/record_route_map.dart';
 
 void main() {
   testWidgets('select mode deletes several records at once', (tester) async {

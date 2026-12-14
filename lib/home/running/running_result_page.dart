@@ -25,6 +25,10 @@ import '../../record/data/record_from_session.dart';
 import 'calorie_quest.dart';
 import 'running_home_page.dart';
 import 'running_start_page.dart';
+import 'running_config.dart';
+import 'running_session.dart';
+import '../../map/jump_map.dart';
+import '../../map/map_tokens.dart';
 
 part 'running_route_detail_page.dart';
 part 'running_record_map.dart';

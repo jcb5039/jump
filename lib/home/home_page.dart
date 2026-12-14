@@ -12,6 +12,7 @@ import '../record/list/detail/record_detail_page.dart';
 import '../record/list/record_list_page.dart';
 import 'running/calorie_quest.dart';
 import 'running/stretch/stretch_pages.dart';
+import '../record/widgets/record_route_map.dart';
 
 /// 저장된 러닝 기록(RunningRecordStore)을 읽는 홈. 기록 탭과 같은 데이터를 사용합니다.
 /// 위에는 칼로리 퀘스트(설정의 일간·주간 주기 동안 누적), 가운데에는 최근 러닝 경로 지도가 있습니다.

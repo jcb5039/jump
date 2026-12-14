@@ -2,9 +2,9 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:jump/home/running/running_start_page.dart';
 import 'package:jump/home/running/watch_run_import.dart';
 import 'package:jump/record/data/running_record_store.dart';
+import 'package:jump/home/running/running_config.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

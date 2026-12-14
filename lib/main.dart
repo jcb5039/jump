@@ -22,8 +22,8 @@ import 'friends/data/record_share.dart';
 import 'notifications/push_service.dart';
 import 'profile/setting/profile_setting.dart';
 import 'record/data/running_record_store.dart';
-import 'record/list/detail/record_detail_page.dart';
 import 'home/running/running_result_page.dart' show MapReachability;
+import 'record/widgets/record_route_map.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
