@@ -158,17 +158,18 @@ class _Brand extends StatelessWidget {
         child: const CustomPaint(size: Size(285, 74), painter: _BrandLinesV2()),
       ),
       const SizedBox(height: 36),
-      const FittedBox(
+      FittedBox(
         fit: BoxFit.scaleDown,
         child: Text(
           'JUMP',
           style: TextStyle(
             fontFamily: 'Archivo',
-            fontVariations: [FontVariation('wdth', 125)],
+            fontVariations: const [FontVariation('wdth', 125)],
             fontSize: 40,
             height: 1.1,
             fontWeight: FontWeight.w800,
             letterSpacing: 2.4,
+            color: AppColors.primary,
           ),
         ),
       ),

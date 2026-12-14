@@ -13,7 +13,6 @@ import '../data/friend_store.dart';
 import '../data/record_share.dart';
 import '../data/together_store.dart';
 import '../widgets/friend_widgets.dart';
-import 'together_new_page.dart';
 
 /// 17-6 함께 달린 기록: 함께 달린 거리·칼로리 합계와 각자 달린 기록(끝난 순서).
 class TogetherDonePage extends StatefulWidget {
@@ -74,16 +73,6 @@ class _TogetherDonePageState extends State<TogetherDonePage> {
       if (mounted) setState(() => _sharing = false);
     }
   }
-
-  void _again(Together t) => Navigator.of(context).pushReplacement(
-    MaterialPageRoute<void>(
-      builder: (_) => TogetherNewPage(
-        friends: widget.friends,
-        preselected: t.others(_store.me?.uid ?? ''),
-        store: widget.store,
-      ),
-    ),
-  );
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -225,9 +214,7 @@ class _TogetherDonePageState extends State<TogetherDonePage> {
               onPressed: _posted ? null : () => _post(mine),
             ),
             InlineNotice(_error, textAlign: TextAlign.center),
-            const SizedBox(height: 10),
           ],
-          FriendSheetButton(label: '다시 약속 잡기', onPressed: () => _again(t)),
         ],
       ),
     );

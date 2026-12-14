@@ -92,6 +92,32 @@ void main() {
       );
     });
 
+    test('서버가 연결을 끊은 뒤(로그아웃 후 다시 로그인) 다시 열면 새 메시지가 목록에 와요', () async {
+      final a = storeFor(minji), b = storeFor(haeun);
+      final id = await a.create('반포 저녁런', [haeun]);
+      b.start();
+      await settle();
+      await b.accept(b.invites.single);
+      await settle();
+
+      crews.dropWatches();
+      await settle();
+      await a.send(id, '끊긴 동안 보낸 메시지');
+      await settle();
+      expect(b.crews.single.lastMessage, isNull);
+
+      // 크루 탭을 다시 열면 연결을 새로 잇고, 그 뒤에 오는 메시지도 바로 받습니다.
+      await b.refresh();
+      await settle();
+      expect(b.crews.single.lastMessage!.text, '끊긴 동안 보낸 메시지');
+      expect(b.unread(id), 1);
+      await a.send(id, '다시 이은 뒤 보낸 메시지');
+      await settle();
+      await settle();
+      expect(b.crews.single.lastMessage!.text, '다시 이은 뒤 보낸 메시지');
+      expect(b.unread(id), 2);
+    });
+
     test('메시지를 보내면 다른 멤버에게 안 읽은 수가 생기고, 읽으면 0이 돼요', () async {
       final a = storeFor(minji), b = storeFor(haeun);
       final id = await a.create('반포 저녁런', [haeun]);

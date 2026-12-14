@@ -338,7 +338,7 @@ class _CrewRecordsPageState extends State<CrewRecordsPage> {
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
                     color: period == _period
-                        ? AppColors.textPrimary
+                        ? AppColors.primary
                         : Colors.transparent,
                     borderRadius: AppRadius.pillBorder,
                   ),
@@ -350,7 +350,7 @@ class _CrewRecordsPageState extends State<CrewRecordsPage> {
                           ? FontWeight.w700
                           : FontWeight.w500,
                       color: period == _period
-                          ? AppColors.onInverse
+                          ? const Color(0xFF0B0B0B)
                           : AppColors.textSecondary,
                     ),
                   ),
