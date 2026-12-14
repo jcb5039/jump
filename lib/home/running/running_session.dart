@@ -1,4 +1,12 @@
-part of 'running_start_page.dart';
+import 'dart:async';
+import 'dart:math' as math;
+
+import 'package:flutter/foundation.dart';
+import 'package:geocoding/geocoding.dart';
+import 'package:geolocator/geolocator.dart';
+import 'package:maplibre_gl/maplibre_gl.dart' show LatLng;
+
+import 'running_config.dart';
 
 // ═════════════════════════════════════════════════════
 // 기록 데이터
@@ -57,8 +65,8 @@ class RunningPlaces {
 }
 
 /// 끝난 러닝 한 번. 결과·상세 화면이 함께 씁니다.
-class RunningRecord {
-  RunningRecord({
+class RunningSessionResult {
+  RunningSessionResult({
     required this.startedAt,
     required this.endedAt,
     required this.distanceMeters,
@@ -626,15 +634,15 @@ class RunningSession extends ChangeNotifier {
   }
 
   /// GPS를 끄고 최종 기록을 돌려줍니다.
-  RunningRecord finish() {
+  RunningSessionResult finish() {
     _stop();
     _status = RunningStatus.finished;
     return snapshot();
   }
 
   /// 지금까지의 기록. GPS는 그대로 두고 러닝도 계속합니다(앱이 꺼질 때를 대비한 임시 기록, run_draft.dart).
-  RunningRecord snapshot() {
-    return RunningRecord(
+  RunningSessionResult snapshot() {
+    return RunningSessionResult(
       startedAt: _startedAt ?? DateTime.now(),
       endedAt: DateTime.now(),
       distanceMeters: _meters,
@@ -743,7 +751,7 @@ class RunningSession extends ChangeNotifier {
     }
     _meters += meters;
     _setAnchor(p);
-    // 기록(RunningRecord.calories)과 같은 방식으로 방금 더한 거리의 칼로리를 계산합니다.
+    // 기록(RunningSessionResult.calories)과 같은 방식으로 방금 더한 거리의 칼로리를 계산합니다.
     final segment = _segments.last;
     _activeKcal += RunningCalc.segmentCalories(
       weightKg: weightKg,

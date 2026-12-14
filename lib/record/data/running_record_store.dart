@@ -5,7 +5,6 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
 
-import '../../friends/data/record_share.dart';
 import '../models/running_record.dart';
 import 'record_sync.dart';
 
@@ -23,6 +22,10 @@ class RunningRecordStore extends ChangeNotifier implements LocalRecords {
   final Future<Directory> Function() _directory;
   final RecordSync? _sync;
   Future<void> _pending = Future.value();
+
+  /// 동기화 중인 기록을 지운 뒤 부르는 일. `main.dart`가 친구 피드의 공유 글을 내리는 일
+  /// (`RecordShare.recordDeleted`)을 연결합니다. 기록 저장소가 친구 기능을 직접 부르지 않게 하려는 것입니다.
+  Future<void> Function(String id)? onDeleted;
 
   /// 한 번 읽은 기록 목록(최신순). 화면을 열 때마다 모든 파일을 다시 읽지 않으려고 기억해 둡니다.
   /// 저장·삭제 때 그 기록만 고치고, 파일을 쓰다 실패하면 버려서 다음에 파일에서 다시 읽습니다.
@@ -195,11 +198,12 @@ class RunningRecordStore extends ChangeNotifier implements LocalRecords {
 
   /// 기록 하나를 지웁니다. 없는 기록이면 아무 일도 하지 않습니다.
   /// 동기화 중이면 서버에도 지운 표시를 남겨 다른 폰에서도 지워지게 합니다.
-  /// 친구에게 공유한 기록이면 친구 피드에서도 내립니다(기다리지 않고 뒤에서 합니다).
+  /// 친구에게 공유한 기록이면 [onDeleted]로 알려 친구 피드에서도 내립니다(기다리지 않고 뒤에서 합니다).
   Future<void> delete(String id) async {
     await _deleteLocal(id);
     await _sync?.recordDeleted(this, id);
-    if (_sync != null) unawaited(RecordShare.instance.recordDeleted(id));
+    final after = onDeleted;
+    if (_sync != null && after != null) unawaited(after(id));
   }
 
   Future<void> _deleteLocal(String id) => _change(() async {

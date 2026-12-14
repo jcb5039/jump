@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../design_system/app_colors.dart';
 import '../../design_system/inline_notice.dart';
+import '../../design_system/app_sheet.dart';
 import '../data/crew_store.dart';
 import '../data/friend_store.dart';
 import '../widgets/friend_widgets.dart';
@@ -63,7 +64,8 @@ class _CrewNewPageState extends State<CrewNewPage> {
         for (final f in widget.friends.friends)
           if (_selected.contains(f.uid)) f,
       ];
-      final id = await _store.create(_name.text.trim(), chosen);
+      // 크루만 저장되면 바로 채팅방으로 갑니다. 초대 코드와 초대는 뒤에서 이어 합니다.
+      final id = await _store.createQuick(_name.text.trim(), chosen);
       if (!mounted) return;
       // 크루를 만들었으니 알림 허용을 아직 묻지 않았으면 안내하고 묻습니다.
       await PushService.instance.maybeAsk(context);

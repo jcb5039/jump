@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:maplibre_gl/maplibre_gl.dart' show LatLng;
 
 import '../../design_system/app_colors.dart';
+import '../../design_system/app_text_styles.dart';
 import '../../design_system/app_component_metrics.dart';
 import '../../design_system/app_motion.dart';
 import '../../design_system/app_radius.dart';
@@ -36,7 +37,7 @@ part 'running_result_widgets.dart';
 class RunningResultPage extends StatefulWidget {
   const RunningResultPage({super.key, required this.record, this.crewRun});
 
-  final RunningRecord record;
+  final RunningSessionResult record;
 
   /// 크루로 함께 달렸으면 그 모집. 팀 기록 상태와(팀장이면) '팀 끝내기'를 보여 주고,
   /// 지도에 팀원 경로(아직 달리는 팀원은 실시간, 끝낸 팀원은 끝난 자리까지)를 고른 색으로 그립니다.
@@ -47,7 +48,7 @@ class RunningResultPage extends StatefulWidget {
 }
 
 class _RunningResultPageState extends State<RunningResultPage> {
-  RunningRecord get record => widget.record;
+  RunningSessionResult get record => widget.record;
   CrewRunLink? get crewRun => widget.crewRun;
 
   /// 크루 팀원의 실시간 상태(보기만 합니다. 내 것은 올리지도 지우지도 않음).
@@ -300,7 +301,7 @@ class _ResultSheet extends StatelessWidget {
     this.crewRun,
   });
 
-  final RunningRecord record;
+  final RunningSessionResult record;
 
   /// 크루로 달렸으면 카드 맨 위에 팀 안내 줄(팀장이면 오른쪽 끝에 '팀 끝내기')을 둡니다.
   final CrewRunLink? crewRun;

@@ -1,23 +1,12 @@
 import 'dart:async';
-import 'dart:convert';
 import 'dart:math' as math;
-import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/gestures.dart'
-    show EagerGestureRecognizer, OneSequenceGestureRecognizer;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
-import 'package:maplibre_gl/maplibre_gl.dart'
-    show
-        CameraPosition,
-        CameraUpdate,
-        LatLng,
-        MapLibreMap,
-        MapLibreMapController,
-        MinMaxZoomPreference;
+import 'package:maplibre_gl/maplibre_gl.dart' show LatLng;
 
 import '../../design_system/app_colors.dart';
 import '../../design_system/app_component_metrics.dart';
@@ -26,15 +15,19 @@ import '../../design_system/app_radius.dart';
 import '../../design_system/app_spacing.dart';
 import '../../design_system/app_text_styles.dart';
 import '../../profile/setting/profile_setting.dart';
-import '../../record/data/route_smoothing.dart';
 import 'calorie_quest.dart';
 import 'running_start_page.dart';
 import 'location_permission.dart';
+import '../../map/jump_map.dart';
+import '../../map/map_tokens.dart';
+
+export '../../map/jump_map.dart';
+export '../../map/jump_map_style.dart';
+export '../../map/map_tokens.dart';
 
 part 'running_home_start_sheet.dart';
 part 'running_countdown.dart';
 part 'running_map_widgets.dart';
-part 'jump_map.dart';
 
 enum RunningMode { free, distanceGoal, timeGoal }
 
@@ -149,28 +142,6 @@ Future<RunningLocationState> checkRunningLocation() async {
     LocationPermission.unableToDetermine => RunningLocationState.denied,
   };
 }
-
-/// 러닝용 GPS 설정. 1초 간격.
-/// [background]가 true면 화면이 꺼지거나 다른 앱으로 가도 위치를 계속 받습니다(러닝 중에만).
-LocationSettings runningLocationSettings({bool background = false}) =>
-    switch (defaultTargetPlatform) {
-      TargetPlatform.iOS => AppleSettings(
-        // 러닝 중에는 움직임 센서까지 함께 써서 경로를 부드럽게 다듬는 내비게이션용 정확도를 씁니다.
-        // best로 낮췄더니 경로가 지그재그로 흔들렸습니다. 다른 화면은 배터리를 아끼려고 best를 씁니다.
-        accuracy: background
-            ? LocationAccuracy.bestForNavigation
-            : LocationAccuracy.best,
-        activityType: ActivityType.fitness,
-        pauseLocationUpdatesAutomatically: false,
-        allowBackgroundLocationUpdates: background,
-        showBackgroundLocationIndicator: background,
-      ),
-      TargetPlatform.android => AndroidSettings(
-        accuracy: LocationAccuracy.best,
-        intervalDuration: const Duration(seconds: 1),
-      ),
-      _ => const LocationSettings(accuracy: LocationAccuracy.best),
-    };
 
 class _RunningHomePageState extends State<RunningHomePage> {
   /// 위치를 받기 전 지도 중심(서울시청).

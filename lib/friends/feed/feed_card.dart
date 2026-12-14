@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../design_system/app_colors.dart';
-import '../../home/running/running_start_page.dart' show runningNumberStyle;
-import '../../record/models/running_record.dart' show durationWords, paceText;
+import '../../design_system/app_text_styles.dart';
+import '../../common/run_format.dart';
 import '../data/friend_models.dart';
 import '../widgets/friend_widgets.dart';
 

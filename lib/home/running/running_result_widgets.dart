@@ -5,7 +5,7 @@ part of 'running_result_page.dart';
 class _ShareButton extends StatelessWidget {
   const _ShareButton({required this.record});
 
-  final RunningRecord record;
+  final RunningSessionResult record;
 
   Future<void> _share(BuildContext context) async {
     final places = await record.places;
@@ -139,7 +139,7 @@ class _StatGrid extends StatelessWidget {
 class _FoodBadge extends StatelessWidget {
   const _FoodBadge({required this.record, required this.compact});
 
-  final RunningRecord record;
+  final RunningSessionResult record;
   final bool compact;
 
   @override
@@ -229,7 +229,7 @@ class _PauseDot extends StatelessWidget {
 class _SpeedChartPainter extends CustomPainter {
   _SpeedChartPainter(this.record);
 
-  final RunningRecord record;
+  final RunningSessionResult record;
 
   static const _left = 26.0;
   static const _right = 22.0;

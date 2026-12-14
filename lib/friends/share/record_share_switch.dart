@@ -4,10 +4,9 @@ import 'package:flutter/material.dart';
 
 import '../../design_system/app_colors.dart';
 import '../../design_system/inline_notice.dart';
+import '../../design_system/app_sheet.dart';
 import '../data/friend_store.dart';
 import '../data/record_share.dart';
-import '../feed/feed_menu.dart' show FriendSheetFrame, showFriendSheet;
-import '../widgets/friend_widgets.dart';
 
 /// 설정 > 러닝의 '친구에게 기록 공유' 스위치(처음은 켜짐).
 /// 켜져 있으면 러닝이 끝날 때 지도까지 친구에게 올라가고, 끄면 확인 창을 거쳐 올린 기록을 모두 내립니다.

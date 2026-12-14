@@ -2,8 +2,24 @@
 
 이 프로젝트의 중요한 결정을 남깁니다. 최근 항목이 위에 옵니다.
 
+## 2026-12-14
+
+- **기능 폴더끼리 서로 부르는 것을 줄이는 정리(화면·동작은 그대로, 사용자 승인)**. 5단계 안 가운데 1~3단계와 4단계의 절반을 했습니다. 앱 테스트 449개 통과.
+  - **1단계 공용으로 옮긴 것**: 러닝 숫자 글꼴 `runningNumberStyle` → [lib/design_system/app_text_styles.dart](lib/design_system/app_text_styles.dart), 아래에서 올라오는 창 `showFriendSheet`·`FriendSheetFrame`·`FriendSheetButton`(이름 그대로) → [lib/design_system/app_sheet.dart](lib/design_system/app_sheet.dart), 시각·페이스·걸린 시간 글자 `clockText`·`paceText`·`durationWords` → [lib/common/run_format.dart](lib/common/run_format.dart).
+  - **2단계**: `running_config.dart`·`running_session.dart`는 이제 딸린 파일(`part`)이 아니라 혼자 서는 파일입니다(`running_start_page.dart`가 다시 내보내서 예전처럼 가져다 써도 됨). 러닝이 끝난 결과 모델 이름을 `RunningRecord` → `RunningSessionResult`로 바꿔 저장용 `RunningRecord`와 구분하고 `as saved`·`as session` 별칭을 없앴습니다(저장 파일 형식 그대로). 위치 수신 설정 `runningLocationSettings`는 홈 화면 파일에서 `running_config.dart`로 옮겼습니다.
+  - **3단계 지도**: `jump_map.dart`를 [lib/map/](lib/map/)으로 옮기고 셋으로 나눴습니다. `jump_map.dart`(지도 화면·마커 그림), `jump_map_style.dart`(지도 스타일, 데이터 묶음 이름 `JumpMapSource`), `map_tokens.dart`(`MapPalette`·`MapZoom`·`RouteWidth`·`mapFloatingColor`). `running_home_page.dart`가 다시 내보냅니다. 기록 쪽(`record_detail_page.dart`, `route_thumbnails.dart`)은 홈 화면 대신 `lib/map/`을 직접 봅니다. 지도 위 버튼·칩(`running_map_widgets.dart`)은 홈 화면 상태를 써서 그대로 뒀습니다.
+  - **4단계**: 기록 저장소가 친구 기능을 직접 부르지 않습니다. `RunningRecordStore.onDeleted`에 `main.dart`가 `RecordShare.recordDeleted`를 연결합니다(이 연결이 빠지면 지운 기록이 친구 피드에 남으니 지우지 말 것).
+  - **하지 않은 것**: 기록 탭이 홈·마이 화면을 직접 여는 예비 경로 지우기(지금도 쓰이는지 사용자 확인 필요), `RecordRouteMap`을 기록 상세 파일에서 떼기(기록 화면 색도 같이 옮겨야 해서 따로), 지도가 아직 기대는 `home/running/friend_glide.dart`·`record/data/route_smoothing.dart` 옮기기, 5단계(큰 화면 나누기, 보류).
+
 ## 2026-12-12
 
+- **크루 만들기는 크루만 저장되면 바로 채팅방으로 갑니다**(사용자 결정, 만들 때 로딩이 오래 돌아서). 예전에는 초대 코드 만들기(서버 함수 `crewCode`)와 초대 보내기(한 명씩 차례로)가 다 끝날 때까지 로딩이 돌았습니다. 이제 그 둘은 뒤에서 이어 합니다(`CrewStore.createQuick`, 화면은 [crew_new_page.dart](lib/friends/crew/crew_new_page.dart)). 다 끝날 때까지 기다리는 `create`는 그대로 있습니다. 알아 둘 점: 채팅방에 들어가자마자 서랍을 열면 초대 코드가 조금 늦게 보일 수 있고, 뒤의 일이 끝나기 전에 앱을 끄면 못 보낸 초대는 가지 않습니다(서랍에서 다시 보냄). 서버를 부르는 횟수는 그대로입니다.
+  - **느린 원인(코드와 서버 기록으로 본 것, 초는 재지 않음)**: 크루 초대 코드·코드로 들어가기(`crewCode`)와 모집 만들기·참여(`crewRun`)는 서버 함수를 거치는데, 항상 켜 두는 설정이 없어 한동안 안 쓰면 꺼졌다가 누를 때 켜집니다. 사용자가 적은 지금은 거의 매번 걸립니다. 코드로 들어가기·모집 만들기는 이번에 바꾸지 않았습니다.
+  - **하지 않은 것**: 친구 탭을 열 때 함수를 미리 깨우기(몰릴 때 서버에 짐을 더하고 부하 실험을 다시 해야 해서 안 함), 함수를 항상 1대 켜 두기(매달 요금, 출시 때 정하기), 모집 만들 때 RTDB 명단 옮겨 적기를 기다리지 않기, 초대를 여러 명에게 동시에 보내기.
+- **약관 세 개를 웹에 올렸습니다**(사용자 결정, 앱스토어 제출에 개인정보 처리방침 웹 주소가 필요해서). 이미 쓰는 Firebase의 웹 페이지 올리기(Hosting)를 썼고 새 가입·비용은 없습니다. 주소: 처리방침 `https://runnery-f0faf.web.app/privacy`(App Store Connect의 '개인정보 처리방침 URL' 칸에 넣을 주소), 이용약관 `/terms`, 위치기반서비스 약관 `/location`, 목록은 주소 맨 앞. 주소에 예전 이름 `runnery`가 들어가는 것은 Firebase 프로젝트 ID를 바꿀 수 없어서이고, 나중에 자체 도메인을 사면 붙일 수 있습니다.
+  - **글은 `docs/`에서만 고칩니다.** [tool/build_legal_site.py](tool/build_legal_site.py)가 `docs/privacy-policy.md`·`terms-of-service.md`·`location-terms.md`를 읽어 `hosting/`에 웹 페이지를 새로 만듭니다(앱 화면과 같은 규칙: 맨 위 제목·초안 안내는 빼고, `[확인 필요: X]`는 'X 미정'). `hosting/`의 파일은 직접 고치지 않습니다.
+  - **올리는 법**: `firebase deploy --only hosting --project runnery-f0faf`. 올리기 전에 위 도구가 저절로 먼저 돕니다([firebase.json](firebase.json)의 `hosting.predeploy`). 외부 공개라 올리기 전에 사용자에게 확인받습니다. 웹은 올린 때 바뀌고, 앱 안 문서는 새 앱을 설치해야 바뀝니다.
+  - **남은 일**: 세 문서의 `[확인 필요]` 칸(시행일·공고일, 위치 약관의 확인자료 보관 기간과 제3자 제공 알림 방법)이 웹에 '미정'으로 보입니다. 심사 제출 전에 채우고 다시 올립니다. App Store Connect에 주소 넣기는 아직 안 했습니다. 앱 설정 화면은 지금처럼 앱 안에 든 문서를 보여 줍니다(웹 주소로 열지 않음).
 - **입력칸 바깥을 누르면 앱 어디서나 키보드가 내려갑니다**(사용자 결정, 크루 채팅방에서 빈 곳·'함께 시작'을 눌러도 키보드가 남던 것을 고침). 화면마다 고치지 않고 `MaterialApp.actions`에 한 번 넣었습니다([keyboard_dismiss.dart](lib/design_system/keyboard_dismiss.dart)). 빈 곳·버튼·목록 끌기 시작 모두 내려가고 버튼 기능은 그대로 실행됩니다. 다른 입력칸을 누르면 깜빡이지 않고 옮겨 가고, 크루 채팅 보내기 버튼은 `TextFieldTapRegion`으로 묶어 키보드를 유지합니다. 누른 뒤에도 키보드를 남겨야 하는 버튼을 새로 만들면 같은 방법으로 묶습니다.
 - **친구와 함께 달리기 대기실 버튼 이름**(사용자 결정): '함께 시작' → '달리기 시작', 약속을 만든 사람의 '약속 취소' → '달리기 취소'(확인 창 버튼도). 확인 창 제목 '약속을 취소할까요?'와 초대받은 사람의 '약속에서 빠지기'는 그대로입니다. 크루 채팅방의 '함께 시작'도 그대로입니다.
 - **카카오·애플·구글 계정은 설정에 '비밀번호 변경' 줄을 보이지 않습니다**(사용자 결정, 예전에는 줄을 누르면 '비밀번호가 없어요' 안내). 이메일 가입 뒤 구글·애플을 연결한 계정은 비밀번호가 있어 그대로 보입니다.

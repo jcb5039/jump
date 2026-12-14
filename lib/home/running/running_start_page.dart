@@ -5,7 +5,6 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:maplibre_gl/maplibre_gl.dart' show LatLng;
 import 'package:wakelock_plus/wakelock_plus.dart';
@@ -24,7 +23,9 @@ import 'running_live_activity.dart';
 import 'running_voice.dart';
 import 'running_watch_link.dart';
 import 'run_draft.dart';
+import 'running_config.dart';
 import 'running_result_page.dart';
+import 'running_session.dart';
 import '../../friends/data/record_share.dart';
 import '../../friends/crew/crew_run_pages.dart'
     show CrewLeadListener, crewRunColor;
@@ -38,8 +39,9 @@ import '../../record/data/route_thumbnails.dart';
 import '../../record/data/running_record_store.dart';
 import '../../record/list/detail/record_detail_page.dart' show RecordRouteMap;
 
-part 'running_config.dart';
-part 'running_session.dart';
+export 'running_config.dart';
+export 'running_session.dart';
+
 part 'running_cards.dart';
 part 'running_widgets.dart';
 

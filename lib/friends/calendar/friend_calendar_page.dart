@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 
 import '../../design_system/app_colors.dart';
-import '../../home/running/running_start_page.dart' show runningNumberStyle;
+import '../../design_system/app_text_styles.dart';
 import '../../record/list/detail/record_detail_page.dart'
-    show MiniRunningRoute, RecordCoordinate, RecordRouteMap, clockText;
-import '../../record/models/running_record.dart' show RunningRecord, paceText;
+    show MiniRunningRoute, RecordCoordinate, RecordRouteMap;
+import '../../record/models/running_record.dart' show RunningRecord;
+import '../../common/run_format.dart';
 import '../data/friend_store.dart';
 import '../widgets/friend_widgets.dart';
 

@@ -2,57 +2,13 @@ import 'package:flutter/material.dart';
 
 import '../../design_system/app_colors.dart';
 import '../../design_system/inline_notice.dart';
+import '../../design_system/app_sheet.dart';
 import '../data/friend_backend.dart' show FriendException;
 import '../data/friend_models.dart';
 import '../widgets/friend_widgets.dart';
 
 /// 17-16 피드 카드의 '더보기'에서 고르는 일.
 enum FeedMenuAction { report, block }
-
-/// 시안의 아래에서 올라오는 창: 위 모서리 28, 위 테두리, 66% 어두운 뒷배경, 손잡이 36×4.
-Future<T?> showFriendSheet<T>(BuildContext context, WidgetBuilder builder) =>
-    showModalBottomSheet<T>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: AppColors.sheet,
-      barrierColor: const Color(0xA8000000),
-      shape: RoundedRectangleBorder(
-        side: BorderSide(color: AppColors.borderDefault),
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-      ),
-      builder: builder,
-    );
-
-/// [showFriendSheet] 창 안쪽 틀: 손잡이와 시안의 여백(좌우 24, 위 10, 아래 50 중 홈 표시줄 몫은 SafeArea).
-class FriendSheetFrame extends StatelessWidget {
-  const FriendSheetFrame({super.key, required this.children});
-
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) => SafeArea(
-    child: Padding(
-      padding: const EdgeInsets.fromLTRB(24, 10, 24, 16),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Center(
-            child: Container(
-              width: 36,
-              height: 4,
-              decoration: BoxDecoration(
-                color: AppColors.borderDefault,
-                borderRadius: BorderRadius.circular(999),
-              ),
-            ),
-          ),
-          ...children,
-        ],
-      ),
-    ),
-  );
-}
 
 /// 17-16 더보기: 신고하기 · 차단하기.
 class FeedMenuSheet extends StatelessWidget {

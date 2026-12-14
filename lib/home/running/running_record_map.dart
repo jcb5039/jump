@@ -17,7 +17,7 @@ class _RecordMap extends StatefulWidget {
     this.friends = const [],
   });
 
-  final RunningRecord record;
+  final RunningSessionResult record;
   final RunningPlaces? places;
 
   /// 함께 달린 크루 팀원의 지나간 길과 위치(고른 색).
@@ -228,7 +228,7 @@ class MapFailView extends StatelessWidget {
 class _BigMapButton extends StatelessWidget {
   const _BigMapButton({required this.record, required this.places});
 
-  final RunningRecord record;
+  final RunningSessionResult record;
   final RunningPlaces? places;
 
   @override
@@ -263,7 +263,7 @@ class _BigMapButton extends StatelessWidget {
 class _FullMapPage extends StatelessWidget {
   const _FullMapPage({required this.record, required this.places});
 
-  final RunningRecord record;
+  final RunningSessionResult record;
   final RunningPlaces? places;
 
   @override

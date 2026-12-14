@@ -6,7 +6,8 @@ import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 
 import '../../design_system/app_colors.dart';
 import '../../design_system/inline_notice.dart';
-import '../../home/running/running_start_page.dart' show runningNumberStyle;
+import '../../design_system/app_text_styles.dart';
+import '../../design_system/app_sheet.dart';
 import '../../record/list/detail/record_detail_page.dart' show recordDelete;
 import '../data/crew_store.dart';
 import '../data/friend_store.dart';

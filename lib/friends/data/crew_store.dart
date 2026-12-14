@@ -245,11 +245,32 @@ class CrewStore extends ChangeNotifier {
   Future<void> loadPeople(Iterable<String> uids) => _loadPeople(uids.toSet());
 
   /// 크루를 만들고 초대 코드를 붙인 뒤, 고른 친구들에게 초대를 보냅니다. 만든 크루 번호를 돌려줍니다.
+  /// 초대 코드와 초대까지 모두 끝난 뒤에 돌아옵니다.
   Future<String> create(
     String name,
     List<PublicProfile> invitees, {
     CrewInfo info = const CrewInfo(),
   }) async {
+    final crew = await _createCrew(name, info);
+    await _finishCreate(crew, invitees);
+    return crew.id;
+  }
+
+  /// 크루 만들기 화면이 씁니다. 크루만 저장되면 바로 돌아오고, 초대 코드 만들기와 초대 보내기는 뒤에서 이어 합니다.
+  /// 초대 코드는 서버 함수가 만드는데 한동안 쉬던 함수는 켜지는 데 몇 초가 걸려서, 그동안 로딩만 돌던 것을 없앴습니다(2026-12-12).
+  /// 뒤에서 하는 일이 끝나기 전에 앱을 끄면 못 보낸 초대는 가지 않습니다(서랍에서 다시 보낼 수 있습니다).
+  Future<String> createQuick(
+    String name,
+    List<PublicProfile> invitees, {
+    CrewInfo info = const CrewInfo(),
+  }) async {
+    final crew = await _createCrew(name, info);
+    unawaited(_finishCreate(crew, invitees));
+    return crew.id;
+  }
+
+  /// 크루 문서만 만들고 내 크루 목록 맨 위에 올립니다.
+  Future<Crew> _createCrew(String name, CrewInfo info) async {
     final me = _require();
     final text = name.trim();
     if (text.isEmpty) throw const FriendException('크루 이름을 정해주세요');
@@ -282,20 +303,24 @@ class CrewStore extends ChangeNotifier {
       _crews = [crew, ..._crews];
       notifyListeners();
     }
+    return crew;
+  }
+
+  /// 방금 만든 크루에 초대 코드를 붙이고 고른 친구들에게 초대를 보냅니다. 실패해도 오류를 던지지 않습니다.
+  Future<void> _finishCreate(Crew crew, List<PublicProfile> invitees) async {
     try {
-      await backend.issueCode(id);
+      await backend.issueCode(crew.id);
     } on FriendException {
       // 코드를 못 만들었으면 크루장이 서랍을 열 때 다시 만듭니다.
     }
     for (final person in invitees) {
       try {
-        await backend.invite(crew, me.uid, person.uid);
+        await backend.invite(crew, crew.owner, person.uid);
       } on FriendException {
         // 크루는 만들어졌으니, 못 보낸 초대는 서랍에서 다시 보낼 수 있습니다.
       }
     }
     start();
-    return id;
   }
 
   Stream<Crew?> watch(String id) => backend.watchCrew(id);

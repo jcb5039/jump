@@ -101,7 +101,7 @@ class RunDraft {
 
   /// 세션 기록을 워치 기록과 같은 JSON 모양으로 바꿉니다.
   @visibleForTesting
-  static String encode(RunningRecord r, {String? crewName}) {
+  static String encode(RunningSessionResult r, {String? crewName}) {
     double seconds(DateTime t) => t.microsecondsSinceEpoch / 1e6;
     double span(Duration d) => d.inMicroseconds / 1e6;
     List<double> flat(List<TrackPoint> points) => [
@@ -141,6 +141,6 @@ class RunDraft {
 class RunDraftRecord {
   const RunDraftRecord(this.record, {this.crewName});
 
-  final RunningRecord record;
+  final RunningSessionResult record;
   final String? crewName;
 }
