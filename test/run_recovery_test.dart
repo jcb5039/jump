@@ -194,7 +194,7 @@ void main() {
       await open(tester, drafts);
       expect(find.text('끝나지 않은 러닝이 있어요'), findsOneWidget);
       expect(find.textContaining('12월 11일 금요일 오후 3:10'), findsOneWidget);
-      expect(find.textContaining('0.03km · 0분 35초'), findsOneWidget);
+      expect(find.textContaining('0.03km · 35초'), findsOneWidget);
 
       await tester.tap(find.text('나중에'));
       await tester.pumpAndSettle();

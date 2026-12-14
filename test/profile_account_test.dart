@@ -224,7 +224,8 @@ void main() {
           weight: 58.5,
         ),
       );
-      for (var i = 0; i < 100 && !records.syncActive; i++) {
+      // 테스트를 한꺼번에 돌리면 컴퓨터가 바빠 파일 작업이 느려질 수 있어 넉넉히(최대 5초) 기다립니다.
+      for (var i = 0; i < 250 && !records.syncActive; i++) {
         await Future<void>.delayed(const Duration(milliseconds: 20));
       }
       // 인터넷이 없을 때 저장한 기록: 서버에 올리지 못한 채 폰에만 있습니다.
@@ -251,8 +252,9 @@ void main() {
       matching: find.text(text),
     );
     // 올리는 동안은 실제 파일·가짜 서버 작업이라 실제 시간을 흘려보내며 기다립니다.
+    // 전체 테스트를 함께 돌리면 3초로는 모자랄 때가 있어(2026-12-13 가끔 실패) 최대 10초까지 기다립니다.
     Future<void> waitFor(Finder until) async {
-      for (var i = 0; i < 60 && until.evaluate().isEmpty; i++) {
+      for (var i = 0; i < 200 && until.evaluate().isEmpty; i++) {
         await tester.runAsync(
           () => Future<void>.delayed(const Duration(milliseconds: 50)),
         );

@@ -173,12 +173,13 @@ abstract final class RunningFormat {
   static String timer(Duration d) =>
       '${_two(d.inMinutes)}:${_two(d.inSeconds.remainder(60))}';
 
-  /// 32분 15초, 1시간 2분 15초
+  /// 32분 15초, 1시간 2분 15초, 1분이 안 되면 35초
   static String koreanDuration(Duration d) {
     final h = d.inHours;
     final m = d.inMinutes.remainder(60);
     final s = d.inSeconds.remainder(60);
-    return h > 0 ? '$h시간 $m분 $s초' : '$m분 $s초';
+    if (h > 0) return '$h시간 $m분 $s초';
+    return m > 0 ? '$m분 $s초' : '$s초';
   }
 
   /// [('32','분'), ('15','초')] — 숫자와 단위를 다른 크기로 그릴 때.
