@@ -804,7 +804,7 @@ class _RecordDetailPageState extends State<RecordDetailPage> {
                       _pair(
                         _metric(
                           '운동 시간',
-                          '${r.movingSeconds ~/ 60}분 ${(r.movingSeconds % 60).toString().padLeft(2, '0')}',
+                          '${r.movingSeconds ~/ 60}분 ${r.movingSeconds % 60}',
                           '초',
                         ),
                         _metric('평균 페이스', r.paceLabel, '/km'),
