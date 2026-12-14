@@ -157,6 +157,10 @@ class CrewStore extends ChangeNotifier {
             unawaited(_refreshUnread(me));
           },
           onError: (Object e) {
+            if (me.uid != _owner) return;
+            // 서버가 연결을 끊으면(로그아웃 등) 다시 오지 않으므로, 다음 start() 때 새로 잇도록 비워 둡니다.
+            _crewSub?.cancel();
+            _crewSub = null;
             _loaded = true;
             _error = e is FriendException ? e.message : '크루를 불러오지 못했어요';
             notifyListeners();
@@ -171,7 +175,12 @@ class CrewStore extends ChangeNotifier {
       _invites = invites;
       notifyListeners();
       unawaited(_loadPeople({for (final i in invites) i.from}));
-    }, onError: (Object _) {});
+    }, onError: (Object _) {
+      if (me.uid != _owner) return;
+      // 끊긴 연결은 다음 start() 때 새로 잇습니다.
+      _inviteSub?.cancel();
+      _inviteSub = null;
+    });
   }
 
   /// 앱을 켜 둔 동안 받은 크루 초대를 실시간으로 받습니다(알림 띠용). 로그아웃 상태면 아무것도 오지 않습니다.

@@ -353,7 +353,7 @@ class _RecordListPageV2State extends State<RecordListPageV2> {
       selected: _view == value,
       button: true,
       child: Material(
-        color: _view == value ? AppColors.textPrimary : Colors.transparent,
+        color: _view == value ? AppColors.primary : Colors.transparent,
         borderRadius: BorderRadius.circular(24),
         child: InkWell(
           borderRadius: BorderRadius.circular(24),
@@ -367,7 +367,9 @@ class _RecordListPageV2State extends State<RecordListPageV2> {
               label,
               style: recordText(
                 14,
-                color: _view == value ? recordBackground : recordSecondary,
+                color: _view == value
+                    ? const Color(0xFF0B0B0B)
+                    : recordSecondary,
                 weight: FontWeight.w700,
               ),
             ),

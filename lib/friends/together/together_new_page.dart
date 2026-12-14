@@ -405,14 +405,14 @@ class _DayChoice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ink = selected ? AppColors.background : AppColors.textPrimary;
+    final ink = selected ? const Color(0xFF0B0B0B) : AppColors.textPrimary;
     return Semantics(
       selected: selected,
       button: true,
       label: '${day.month}월 ${day.day}일 ${weekdayLetter(day)}요일',
       excludeSemantics: true,
       child: Material(
-        color: selected ? AppColors.textPrimary : Colors.transparent,
+        color: selected ? AppColors.primary : Colors.transparent,
         borderRadius: AppRadius.pillBorder,
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -428,7 +428,7 @@ class _DayChoice extends StatelessWidget {
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
                     color: selected
-                        ? AppColors.background
+                        ? const Color(0xFF0B0B0B)
                         : AppColors.textTertiary,
                   ),
                 ),
@@ -450,7 +450,7 @@ class _DayChoice extends StatelessWidget {
                     color: !busy
                         ? Colors.transparent
                         : selected
-                        ? AppColors.background
+                        ? const Color(0xFF0B0B0B)
                         : AppColors.textTertiary,
                   ),
                 ),

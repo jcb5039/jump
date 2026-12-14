@@ -425,7 +425,7 @@ class CrewPillTabs extends StatelessWidget {
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
                     color: i == selected
-                        ? AppColors.textPrimary
+                        ? AppColors.primary
                         : Colors.transparent,
                     borderRadius: BorderRadius.circular(999),
                   ),
@@ -441,7 +441,7 @@ class CrewPillTabs extends StatelessWidget {
                           ? FontWeight.w700
                           : FontWeight.w500,
                       color: i == selected
-                          ? AppColors.background
+                          ? const Color(0xFF0B0B0B)
                           : AppColors.textSecondary,
                     ),
                   ),

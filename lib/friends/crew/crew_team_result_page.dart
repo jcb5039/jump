@@ -745,9 +745,7 @@ class _CrewTeamResultPageState extends State<CrewTeamResultPage> {
                 child: Container(
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    color: s == _sort
-                        ? AppColors.textPrimary
-                        : Colors.transparent,
+                    color: s == _sort ? AppColors.primary : Colors.transparent,
                     borderRadius: BorderRadius.circular(999),
                   ),
                   child: Text(
@@ -760,7 +758,7 @@ class _CrewTeamResultPageState extends State<CrewTeamResultPage> {
                           ? FontWeight.w700
                           : FontWeight.w500,
                       color: s == _sort
-                          ? AppColors.background
+                          ? const Color(0xFF0B0B0B)
                           : AppColors.textSecondary,
                     ),
                   ),

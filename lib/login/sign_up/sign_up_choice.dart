@@ -68,8 +68,16 @@ class _SignUpChoicePageState extends State<SignUpChoicePage> {
         const SizedBox(height: 40),
         Text('SIGN UP', style: authLabelStyle),
         const SizedBox(height: 12),
-        Text(
-          'JOIN\nJUMP',
+        Text.rich(
+          TextSpan(
+            text: 'JOIN\n',
+            children: [
+              TextSpan(
+                text: 'JUMP',
+                style: TextStyle(color: AppColors.primary),
+              ),
+            ],
+          ),
           style: TextStyle(
             fontFamily: 'Archivo',
             fontVariations: [FontVariation('wdth', 125)],

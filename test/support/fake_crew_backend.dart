@@ -51,6 +51,9 @@ class FakeCrewBackend implements CrewBackend {
 
   void _notify() => _changed.add(null);
 
+  /// 서버가 지켜보던 연결을 모두 끊습니다(로그아웃했을 때처럼). 끊긴 연결에는 더 오지 않습니다.
+  void dropWatches() => _changed.addError(_denied);
+
   static const _denied = FriendException('권한이 없어요. 잠시 후 다시 시도해주세요');
 
   Stream<T> _watch<T>(T Function() read) async* {

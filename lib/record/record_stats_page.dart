@@ -185,9 +185,7 @@ class PillTabs extends StatelessWidget {
               selected: i == selected,
               button: true,
               child: Material(
-                color: i == selected
-                    ? AppColors.textPrimary
-                    : Colors.transparent,
+                color: i == selected ? AppColors.primary : Colors.transparent,
                 borderRadius: BorderRadius.circular(999),
                 child: InkWell(
                   borderRadius: BorderRadius.circular(999),
@@ -198,7 +196,7 @@ class PillTabs extends StatelessWidget {
                       style: _text(
                         14,
                         color: i == selected
-                            ? AppColors.background
+                            ? const Color(0xFF0B0B0B)
                             : AppColors.textSecondary,
                         weight: i == selected
                             ? FontWeight.w700

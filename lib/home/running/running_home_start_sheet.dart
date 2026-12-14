@@ -489,12 +489,12 @@ class _GoalPicker extends StatelessWidget {
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
                           color: selected
-                              ? AppColors.textPrimary
+                              ? AppColors.primary
                               : Colors.transparent,
                           borderRadius: AppRadius.pillBorder,
                           border: Border.all(
                             color: selected
-                                ? AppColors.textPrimary
+                                ? AppColors.primary
                                 : AppColors.borderDefault,
                           ),
                         ),
@@ -506,7 +506,7 @@ class _GoalPicker extends StatelessWidget {
                                 ? FontWeight.w700
                                 : FontWeight.w500,
                             color: selected
-                                ? AppColors.onInverse
+                                ? const Color(0xFF0B0B0B)
                                 : AppColors.textSecondary,
                           ),
                         ),
@@ -635,7 +635,7 @@ class RunningModeSegment extends StatelessWidget {
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
                     color: mode == selected
-                        ? AppColors.textPrimary
+                        ? AppColors.primary
                         : Colors.transparent,
                     borderRadius: AppRadius.pillBorder,
                   ),
@@ -647,7 +647,7 @@ class RunningModeSegment extends StatelessWidget {
                           ? FontWeight.w700
                           : FontWeight.w500,
                       color: mode == selected
-                          ? AppColors.onInverse
+                          ? const Color(0xFF0B0B0B)
                           : AppColors.textSecondary,
                     ),
                   ),

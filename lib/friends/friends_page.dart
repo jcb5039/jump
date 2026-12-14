@@ -231,9 +231,7 @@ class _FriendsPageState extends State<FriendsPage> {
                 child: Container(
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    color: tab == _tab
-                        ? AppColors.textPrimary
-                        : Colors.transparent,
+                    color: tab == _tab ? AppColors.primary : Colors.transparent,
                     borderRadius: AppRadius.pillBorder,
                   ),
                   // 안 읽은 크루 채팅이 있으면 '크루' 글자 오른쪽 위에 빨간 점을 붙입니다
@@ -249,7 +247,7 @@ class _FriendsPageState extends State<FriendsPage> {
                               ? FontWeight.w700
                               : FontWeight.w500,
                           color: tab == _tab
-                              ? AppColors.background
+                              ? const Color(0xFF0B0B0B)
                               : AppColors.textSecondary,
                         ),
                       ),

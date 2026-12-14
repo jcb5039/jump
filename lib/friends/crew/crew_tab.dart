@@ -252,11 +252,11 @@ class _CrewRow extends StatelessWidget {
                       height: 20,
                       padding: const EdgeInsets.symmetric(horizontal: 6),
                       alignment: Alignment.center,
-                      // 시안: 흰 바탕 검정 숫자(알림을 끈 크루는 회색).
+                      // 주황 바탕 검정 숫자(알림을 끈 크루는 회색).
                       decoration: BoxDecoration(
                         color: muted
                             ? AppColors.borderDefault
-                            : AppColors.textPrimary,
+                            : AppColors.primary,
                         borderRadius: BorderRadius.circular(999),
                       ),
                       child: Text(
@@ -265,7 +265,9 @@ class _CrewRow extends StatelessWidget {
                           fontSize: 11,
                           fontWeight: FontWeight.w700,
                           height: 1,
-                          color: AppColors.background,
+                          color: muted
+                              ? AppColors.background
+                              : const Color(0xFF0B0B0B),
                         ),
                       ),
                     )
