@@ -7,22 +7,17 @@ import '../../design_system/app_colors.dart';
 import '../../design_system/inline_notice.dart';
 import '../../design_system/app_spacing.dart';
 import '../../home/running/running_home_page.dart'
-    show
-        MapCircleButton,
-        MapFriend,
-        MapScaleBar,
-        MapZoom,
-        RouteWidth,
-        JumpMap,
-        JumpMapController;
+    show MapCircleButton, MapScaleBar;
 import '../../design_system/app_text_styles.dart';
 import '../../design_system/app_sheet.dart';
-import '../../record/list/detail/record_detail_page.dart' show RecordRouteMap;
 import '../../common/run_format.dart';
 import '../data/crew_store.dart';
 import '../data/friend_backend.dart' show FriendException;
 import '../widgets/friend_widgets.dart';
 import 'crew_run_pages.dart' show CrewPillTabs, crewRunColor;
+import '../../map/jump_map.dart';
+import '../../map/map_tokens.dart';
+import '../../record/widgets/record_route_map.dart';
 
 /// 팀원별 기록을 늘어놓는 기준(시안 17-6).
 enum TeamSort {

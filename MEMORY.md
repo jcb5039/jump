@@ -9,7 +9,8 @@
   - **2단계**: `running_config.dart`·`running_session.dart`는 이제 딸린 파일(`part`)이 아니라 혼자 서는 파일입니다(`running_start_page.dart`가 다시 내보내서 예전처럼 가져다 써도 됨). 러닝이 끝난 결과 모델 이름을 `RunningRecord` → `RunningSessionResult`로 바꿔 저장용 `RunningRecord`와 구분하고 `as saved`·`as session` 별칭을 없앴습니다(저장 파일 형식 그대로). 위치 수신 설정 `runningLocationSettings`는 홈 화면 파일에서 `running_config.dart`로 옮겼습니다.
   - **3단계 지도**: `jump_map.dart`를 [lib/map/](lib/map/)으로 옮기고 셋으로 나눴습니다. `jump_map.dart`(지도 화면·마커 그림), `jump_map_style.dart`(지도 스타일, 데이터 묶음 이름 `JumpMapSource`), `map_tokens.dart`(`MapPalette`·`MapZoom`·`RouteWidth`·`mapFloatingColor`). `running_home_page.dart`가 다시 내보냅니다. 기록 쪽(`record_detail_page.dart`, `route_thumbnails.dart`)은 홈 화면 대신 `lib/map/`을 직접 봅니다. 지도 위 버튼·칩(`running_map_widgets.dart`)은 홈 화면 상태를 써서 그대로 뒀습니다.
   - **4단계**: 기록 저장소가 친구 기능을 직접 부르지 않습니다. `RunningRecordStore.onDeleted`에 `main.dart`가 `RecordShare.recordDeleted`를 연결합니다(이 연결이 빠지면 지운 기록이 친구 피드에 남으니 지우지 말 것).
-  - **하지 않은 것**: 기록 탭이 홈·마이 화면을 직접 여는 예비 경로 지우기(지금도 쓰이는지 사용자 확인 필요), `RecordRouteMap`을 기록 상세 파일에서 떼기(기록 화면 색도 같이 옮겨야 해서 따로), 지도가 아직 기대는 `home/running/friend_glide.dart`·`record/data/route_smoothing.dart` 옮기기, 5단계(큰 화면 나누기, 보류).
+  - **같은 날 이어서 한 것**: `running_start_page.dart`·`running_home_page.dart`의 다시 내보내기를 없애고, 쓰는 파일이 `running_config.dart`·`running_session.dart`·`lib/map/`을 직접 가져오게 했습니다. 기록 지도 위젯(`RecordRouteMap`·`RecordRouteThumbnail`·`MiniRunningRoute`)은 [lib/record/widgets/record_route_map.dart](lib/record/widgets/record_route_map.dart)로, 기록 화면 색·글자(`recordOrange`·`recordText` 등)는 [lib/record/record_style.dart](lib/record/record_style.dart)로 뗐습니다(기록 상세 파일 1,222줄 → 849줄).
+  - **하지 않은 것**: 기록 탭이 홈·마이 화면을 직접 여는 예비 경로 지우기(홈 화면 `home_page.dart`와 `profile_mail_page.dart`가 아직 이 경로로 기록 탭을 열어서 지우면 동작이 바뀜), 지도가 아직 기대는 `home/running/friend_glide.dart`·`record/data/route_smoothing.dart` 옮기기, 5단계(큰 화면 나누기, 보류).
 
 ## 2026-12-12
 

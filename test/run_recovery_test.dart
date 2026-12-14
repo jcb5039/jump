@@ -6,8 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:jump/home/running/run_draft.dart';
 import 'package:jump/home/running/run_recovery.dart';
-import 'package:jump/home/running/running_start_page.dart' as gps;
 import 'package:maplibre_gl/maplibre_gl.dart' show LatLng;
+import 'package:jump/home/running/running_session.dart' as gps;
 
 /// 파일 대신 메모리에 두는 임시 기록(위젯 테스트는 실제 파일 읽기·쓰기가 멈춰 있어서).
 class _MemoryDraft extends RunDraft {

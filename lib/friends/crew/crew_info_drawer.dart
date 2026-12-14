@@ -8,13 +8,13 @@ import '../../design_system/app_colors.dart';
 import '../../design_system/inline_notice.dart';
 import '../../design_system/app_text_styles.dart';
 import '../../design_system/app_sheet.dart';
-import '../../record/list/detail/record_detail_page.dart' show recordDelete;
 import '../data/crew_store.dart';
 import '../data/friend_store.dart';
 import '../widgets/friend_widgets.dart';
 import 'crew_new_page.dart' show CrewInvitePage;
 import 'crew_records_page.dart';
 import 'crew_tab.dart' show CrewTile;
+import '../../record/record_style.dart';
 
 /// 17-11 크루 채팅방 서랍: 크루 이름·인원, 기록 보기 버튼, 공지(크루장만 씀), 멤버(크루장은 내보내기),
 /// 초대 코드(복사, 크루장은 바꾸기), 멤버 초대, 나가기, 알림 켜고 끄기(종 아이콘).

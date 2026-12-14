@@ -13,6 +13,8 @@ import 'package:jump/record/data/running_record_store.dart';
 
 import 'support/fake_account_backend.dart';
 
+import 'package:jump/record/widgets/record_route_map.dart';
+
 void main() {
   final now = DateTime(2026, 9, 28, 20);
   Future<void> pumpV2(

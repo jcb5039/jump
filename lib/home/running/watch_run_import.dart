@@ -9,7 +9,8 @@ import '../../record/data/record_from_session.dart';
 import '../../record/data/record_places.dart';
 import '../../record/data/running_record_store.dart';
 import '../../record/models/running_record.dart';
-import 'running_start_page.dart';
+import 'running_config.dart';
+import 'running_session.dart';
 
 /// 애플워치에서 시작해 워치 GPS로 기록한 러닝을 폰 기록으로 저장합니다.
 /// 워치는 끝난 러닝을 맡겨 보내고(폰이 멀리 있거나 꺼져 있어도 연결되면 전달), iOS 쪽이 파일로 둔 것을

@@ -4,10 +4,11 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
-import 'package:jump/home/running/running_start_page.dart' as gps;
 import 'package:jump/record/data/record_from_session.dart';
 import 'package:jump/record/data/running_record_store.dart';
 import 'package:jump/record/models/running_record.dart';
+import 'package:jump/home/running/running_config.dart' as gps;
+import 'package:jump/home/running/running_session.dart' as gps;
 
 void main() {
   late Directory directory;
