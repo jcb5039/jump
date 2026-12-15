@@ -330,7 +330,7 @@ struct SplitBars: View {
         }
       }
       if recent.isEmpty {
-        Text("1km를 달리면 구간이 보여요")
+        Text("1 km를 달리면 구간이 보여요")
           .font(WatchTheme.label(11 * scale))
           .foregroundStyle(WatchTheme.label)
       } else {
