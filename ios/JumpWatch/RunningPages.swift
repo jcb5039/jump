@@ -85,6 +85,7 @@ struct LockedOverlay: ViewModifier {
             .font(WatchTheme.label(13 * scale))
             .padding(.horizontal, 12 * scale)
             .padding(.vertical, 8 * scale)
+            .foregroundStyle(.white)
             .background(Capsule().fill(Color.black.opacity(0.85)))
             .transition(.opacity)
             .allowsHitTesting(false)
@@ -225,7 +226,7 @@ struct ZoneBar: View {
       HStack(spacing: 3 * scale) {
         ForEach(1...5, id: \.self) { n in
           Capsule()
-            .fill(n == zone.number ? WatchTheme.orange : Color(white: 0.3))
+            .fill(n == zone.number ? WatchTheme.orange : WatchTheme.track)
             .frame(height: 3 * scale)
         }
       }
@@ -233,7 +234,7 @@ struct ZoneBar: View {
         GeometryReader { geo in
           Image(systemName: "triangle.fill")
             .font(.system(size: 6 * scale))
-            .foregroundStyle(.white)
+            .foregroundStyle(WatchTheme.text)
             .position(x: geo.size.width * zone.position, y: 3 * scale)
         }
         .frame(height: 6 * scale)
@@ -260,7 +261,7 @@ struct HeartGraph: View {
           path.move(to: point(0))
           for i in 1..<values.count { path.addLine(to: point(i)) }
         }
-        .stroke(Color(white: 0.75), style: .init(lineWidth: 1.2, lineJoin: .round))
+        .stroke(WatchTheme.graph, style: .init(lineWidth: 1.2, lineJoin: .round))
         Circle()
           .fill(WatchTheme.orange)
           .frame(width: 5, height: 5)
@@ -341,7 +342,7 @@ struct SplitBars: View {
             let isLast = item.offset == recent.last?.offset
             VStack(spacing: 2) {
               RoundedRectangle(cornerRadius: 3 * scale)
-                .fill(isLast ? WatchTheme.orange : Color(white: 0.3))
+                .fill(isLast ? WatchTheme.orange : WatchTheme.track)
                 // 가장 빠른 구간이 가장 높고 가장 느린 구간은 40%. 차이가 잘 보이게 이 사이로 늘려요.
                 .frame(
                   height: 36 * scale
@@ -402,7 +403,7 @@ struct MapPage: View {
         }
         .padding(.horizontal, 12 * scale)
         .padding(.vertical, 6 * scale)
-        .background(Capsule().fill(Color.black.opacity(0.8)))
+        .background(Capsule().fill(WatchTheme.background.opacity(0.85)))
       }
       .padding(.horizontal, 4)
     }
@@ -431,16 +432,16 @@ struct ControlsPage: View {
       Grid(horizontalSpacing: 14 * scale, verticalSpacing: 8 * scale) {
         GridRow {
           ControlButton(
-            icon: "stop.fill", title: "종료", fill: WatchTheme.button, iconColor: .white,
+            icon: "stop.fill", title: "종료", fill: WatchTheme.button, iconColor: WatchTheme.text,
             scale: scale
           ) { confirmEnd = true }
           ControlButton(
-            icon: "pause.fill", title: "일시정지", fill: .white, iconColor: .black, scale: scale
+            icon: "pause.fill", title: "일시정지", fill: WatchTheme.text, iconColor: WatchTheme.background, scale: scale
           ) { model.send("pause") }
         }
         GridRow {
           ControlButton(
-            icon: "lock.fill", title: "화면 잠금", fill: WatchTheme.button, iconColor: .white,
+            icon: "lock.fill", title: "화면 잠금", fill: WatchTheme.button, iconColor: WatchTheme.text,
             scale: scale
           ) { onLock() }
           // 음성 안내는 폰이 해요. 워치에서 시작한 러닝에는 없어요.
@@ -450,7 +451,7 @@ struct ControlsPage: View {
             ControlButton(
               icon: model.voice ? "speaker.wave.2.fill" : "speaker.slash.fill",
               title: model.voice ? "음성 안내" : "음성 꺼짐", fill: WatchTheme.button,
-              iconColor: .white, scale: scale
+              iconColor: WatchTheme.text, scale: scale
             ) { model.send("voice") }
           }
         }
@@ -509,13 +510,13 @@ struct PausedView: View {
       } else if model.ending {
         Text("폰에서 저장을 마쳐 주세요")
           .font(WatchTheme.label(13 * scale))
-          .foregroundStyle(.white)
+          .foregroundStyle(WatchTheme.text)
           .frame(maxWidth: .infinity)
           .padding(.bottom, 8 * scale)
       } else {
         HStack {
           ControlButton(
-            icon: "stop.fill", title: "종료", fill: WatchTheme.button, iconColor: .white,
+            icon: "stop.fill", title: "종료", fill: WatchTheme.button, iconColor: WatchTheme.text,
             scale: scale
           ) { confirmEnd = true }
           Spacer()
@@ -583,7 +584,7 @@ struct NumberWithUnit: View {
 
   var body: some View {
     HStack(alignment: .firstTextBaseline, spacing: 3) {
-      Text(value).font(WatchTheme.number(size)).foregroundStyle(.white)
+      Text(value).font(WatchTheme.number(size)).foregroundStyle(WatchTheme.text)
       Text(unit).font(WatchTheme.label(unitSize)).foregroundStyle(WatchTheme.label)
     }
     .lineLimit(1)

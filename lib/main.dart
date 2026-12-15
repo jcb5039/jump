@@ -14,6 +14,7 @@ import 'design_system/app_colors.dart';
 import 'design_system/app_theme.dart';
 import 'design_system/keyboard_dismiss.dart';
 import 'design_system/text_scale_limit.dart';
+import 'design_system/watch_theme_sync.dart';
 import 'firebase_options.dart';
 import 'friends/crew/crew_lead_notice.dart';
 import 'account/account_store.dart';
@@ -105,6 +106,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     AppColors.current = _palette;
+    WatchThemeSync.instance.send(_palette.brightness);
     WidgetsBinding.instance.addObserver(this);
     _settings.addListener(_apply);
   }
@@ -128,6 +130,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
     final palette = _palette;
     if (identical(palette, AppColors.current) || !mounted) return;
     AppColors.current = palette;
+    WatchThemeSync.instance.send(palette.brightness);
     setState(() {});
     // 색은 각 화면이 그릴 때 읽으므로, 열려 있는 모든 화면을 새 색으로 다시 그립니다.
     void refresh(Element element) {

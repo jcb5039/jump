@@ -14,6 +14,8 @@ final class WatchLinkChannel: NSObject, WCSessionDelegate {
   private var channel: FlutterMethodChannel?
   private var runsChannel: FlutterMethodChannel?
   private let healthStore = HKHealthStore()
+  /// 아직 워치에 못 보낸 화면 모드('light' 또는 'dark').
+  private var pendingTheme: String?
 
   static func register(with messenger: FlutterBinaryMessenger) {
     let channel = FlutterMethodChannel(name: "jump/watch", binaryMessenger: messenger)
@@ -24,6 +26,10 @@ final class WatchLinkChannel: NSObject, WCSessionDelegate {
         shared.launchWatchApp(result: result)
       case "send":
         shared.send(call.arguments as? [String: Any] ?? [:], result: result)
+      case "theme":
+        shared.pendingTheme = call.arguments as? String
+        shared.flushTheme()
+        result(nil)
       default:
         result(FlutterMethodNotImplemented)
       }
@@ -195,7 +201,23 @@ final class WatchLinkChannel: NSObject, WCSessionDelegate {
   func session(
     _ session: WCSession, activationDidCompleteWith activationState: WCSessionActivationState,
     error: Error?
-  ) {}
+  ) {
+    DispatchQueue.main.async { self.flushTheme() }
+  }
+
+  /// 화면 모드를 워치에 맡겨 보내요. 워치 앱이 꺼져 있어도 다음에 켤 때 받아요.
+  /// 아직 안 간 예전 값은 취소해 마지막 값만 가게 해요.
+  private func flushTheme() {
+    guard let theme = pendingTheme, WCSession.isSupported() else { return }
+    let session = WCSession.default
+    guard session.activationState == .activated, session.isPaired, session.isWatchAppInstalled
+    else { return }
+    pendingTheme = nil
+    for transfer in session.outstandingUserInfoTransfers where transfer.userInfo["theme"] != nil {
+      transfer.cancel()
+    }
+    session.transferUserInfo(["theme": theme])
+  }
 
   func sessionDidBecomeInactive(_ session: WCSession) {}
 

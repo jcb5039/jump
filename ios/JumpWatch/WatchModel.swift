@@ -37,6 +37,9 @@ final class WatchModel: NSObject, ObservableObject, WCSessionDelegate {
   @Published private(set) var heartMax: Int?
   /// 1분당 걸음 수.
   @Published private(set) var cadence: Int?
+  /// 폰 JUMP 의 화면 모드가 라이트인지. 폰이 보내 준 값을 기억해 두고 다음에 켤 때도 써요.
+  @Published private(set) var light = UserDefaults.standard.string(forKey: WatchModel.themeKey) == "light"
+  static let themeKey = "theme"
   /// 심박 구간 기준이 되는 최대 심박.
   @Published private(set) var maxHeartRate: Double = 190
   /// 1km를 지날 때 잠깐 띄우는 구간 알림.
@@ -422,6 +425,15 @@ final class WatchModel: NSObject, ObservableObject, WCSessionDelegate {
 
   func session(_ session: WCSession, didReceiveApplicationContext context: [String: Any]) {
     DispatchQueue.main.async { self.apply(context) }
+  }
+
+  /// 폰이 화면 모드를 바꾸면 맡겨 보내요(워치 앱이 꺼져 있어도 다음에 켤 때 받아요).
+  func session(_ session: WCSession, didReceiveUserInfo userInfo: [String: Any] = [:]) {
+    guard let theme = userInfo["theme"] as? String else { return }
+    DispatchQueue.main.async {
+      UserDefaults.standard.set(theme, forKey: Self.themeKey)
+      self.light = theme == "light"
+    }
   }
 }
 
