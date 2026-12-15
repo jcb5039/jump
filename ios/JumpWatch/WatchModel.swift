@@ -709,7 +709,7 @@ struct SplitAlert: Equatable {
 
   var message: String {
     if fastest { return "가장 빠른 구간이에요" }
-    guard let change else { return "첫 1km를 달렸어요" }
+    guard let change else { return "첫 1 km를 달렸어요" }
     if change == 0 { return "지난 구간과 같아요" }
     return change < 0 ? "지난 구간보다 \(-change)초 빨라요" : "지난 구간보다 \(change)초 느려요"
   }
