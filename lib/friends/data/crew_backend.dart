@@ -4,12 +4,14 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_database/firebase_database.dart';
+import 'package:flutter/foundation.dart' show ValueListenable;
 
 import '../../analytics/crash_report.dart';
 import 'crew_models.dart';
 import 'dev_functions.dart';
 import 'friend_backend.dart' show FirebaseFriendBackend, FriendException;
 import 'friend_models.dart' show LiveRun, PublicProfile, TogetherResult;
+import 'paced_stream.dart';
 import 'route_spikes.dart';
 import 'rtdb_live.dart';
 
@@ -119,11 +121,13 @@ abstract class CrewBackend {
   });
 
   /// 같은 모집 사람들의 실시간 상태를 계속 지켜봅니다. [only]를 주면 그 사람들 것만 받습니다
-  /// (큰 모집은 내 조만 받아 받는 양을 20명분으로 둡니다).
+  /// (큰 모집은 내 조만 받아 받는 양을 20명분으로 둡니다). [slow]가 true인 동안(보는 사람이 집중 화면)에는
+  /// 10초에 한 번씩만 받습니다.
   Stream<List<LiveRun>> watchRunLive(
     String crewId,
     String runId, {
     Set<String>? only,
+    ValueListenable<bool>? slow,
   });
 
   /// 내 실시간 상태를 올립니다(앞의 [sentPoints]개 점은 이미 올림).
@@ -670,18 +674,23 @@ class FirebaseCrewBackend implements CrewBackend {
 
   /// 함께 달리는 사람들의 실시간 상태(RTDB `crewLive/{모집}`). 상태(state)와 길(route)을 따로 지켜보고,
   /// 어느 쪽이 바뀌어도 모두의 상태를 다시 알립니다. RTDB는 바뀐 부분만 보내므로 받는 양은 작습니다.
+  ///
+  /// [slow]가 true인 동안에는 상태를 계속 듣지 않고 10초에 한 번씩만 받아 와 그때만 알립니다. 길은 계속
+  /// 듣습니다(새 점만 오고, 끊었다 다시 들으면 길 전체를 다시 받아야 해서). 길의 점은 어차피 한 번씩은
+  /// 받아야 하므로 줄어드는 것은 상태를 받는 횟수입니다.
   @override
   Stream<List<LiveRun>> watchRunLive(
     String crewId,
     String runId, {
     Set<String>? only,
+    ValueListenable<bool>? slow,
   }) {
-    if (only != null) return _watchSomeLive(runId, only);
+    if (only != null) return _watchSomeLive(runId, only, slow);
     final ref = liveDatabase.ref(RtdbLive.runPath(runId));
     final cache = RtdbRouteCache();
     Object? state, route;
     var gotState = false;
-    final subs = <StreamSubscription<DatabaseEvent>>[];
+    final subs = <StreamSubscription<Object?>>[];
     late final StreamController<List<LiveRun>> out;
     void emit() {
       if (gotState && !out.isClosed) {
@@ -693,8 +702,8 @@ class FirebaseCrewBackend implements CrewBackend {
       onListen: () {
         subs
           ..add(
-            ref.child('state').onValue.listen((e) {
-              state = e.snapshot.value;
+            _pacedValue(ref.child('state'), slow).listen((s) {
+              state = s.value;
               gotState = true;
               emit();
             }, onError: out.addError),
@@ -702,7 +711,7 @@ class FirebaseCrewBackend implements CrewBackend {
           ..add(
             ref.child('route').onValue.listen((e) {
               route = e.snapshot.value;
-              emit();
+              if (slow?.value != true) emit();
             }, onError: out.addError),
           );
       },
@@ -715,6 +724,16 @@ class FirebaseCrewBackend implements CrewBackend {
     );
     return out.stream;
   }
+
+  /// [ref]의 값. 평소에는 바뀔 때마다, [slow]가 true인 동안에는 10초에 한 번씩만 받습니다.
+  static Stream<DataSnapshot> _pacedValue(
+    DatabaseReference ref,
+    ValueListenable<bool>? slow,
+  ) => pacedStream(
+    listen: () => ref.onValue.map((e) => e.snapshot),
+    fetch: ref.get,
+    slow: slow,
+  );
 
   /// 대기실에 걸어 둔 것(모집/uid → 연결 상태 지켜보기).
   final _lobbies = <String, StreamSubscription<DatabaseEvent>>{};
@@ -752,11 +771,15 @@ class FirebaseCrewBackend implements CrewBackend {
 
   /// 큰 모집: [uids] 사람마다 상태와 길을 따로 지켜봅니다. 모집 전체(최대 100명)를 받지 않고 내 조만 받습니다.
   /// RTDB 규칙은 모집 단위로 읽기를 허락해서 그 아래 한 사람 주소도 읽을 수 있습니다(규칙은 그대로).
-  Stream<List<LiveRun>> _watchSomeLive(String runId, Set<String> uids) {
+  Stream<List<LiveRun>> _watchSomeLive(
+    String runId,
+    Set<String> uids,
+    ValueListenable<bool>? slow,
+  ) {
     final ref = liveDatabase.ref(RtdbLive.runPath(runId));
     final cache = RtdbRouteCache();
     final states = <String, Object?>{}, routes = <String, Object?>{};
-    final subs = <StreamSubscription<DatabaseEvent>>[];
+    final subs = <StreamSubscription<Object?>>[];
     late final StreamController<List<LiveRun>> out;
     void emit() {
       if (out.isClosed) return;
@@ -772,15 +795,15 @@ class FirebaseCrewBackend implements CrewBackend {
         for (final uid in uids) {
           subs
             ..add(
-              ref.child('state/$uid').onValue.listen((e) {
-                states[uid] = e.snapshot.value;
+              _pacedValue(ref.child('state/$uid'), slow).listen((s) {
+                states[uid] = s.value;
                 emit();
               }, onError: out.addError),
             )
             ..add(
               ref.child('route/$uid').onValue.listen((e) {
                 routes[uid] = e.snapshot.value;
-                emit();
+                if (slow?.value != true) emit();
               }, onError: out.addError),
             );
         }

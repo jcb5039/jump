@@ -1,6 +1,8 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/foundation.dart' show ValueListenable;
 
 import 'friend_models.dart' show LiveRun;
+import 'paced_stream.dart';
 
 /// 함께 달리는 동안의 실시간 상태를 서버에 두는 방식(친구 약속과 크루 모집이 같이 씁니다).
 ///
@@ -96,12 +98,18 @@ abstract final class LiveRoute {
   }
 
   /// 함께 달리는 사람들의 실시간 상태. 조각은 처음 보이는 것만 한 번 받아 기억해 두고,
-  /// 받지 못한 조각은 다음 소식(5초 뒤)에 다시 받습니다.
+  /// 받지 못한 조각은 다음 소식(5초 뒤)에 다시 받습니다. [slow]가 true인 동안(보는 사람이 집중 화면)에는
+  /// 계속 듣지 않고 10초에 한 번씩만 받아 옵니다. 이미 받은 조각은 그대로 기억합니다.
   static Stream<List<LiveRun>> watch(
-    CollectionReference<Map<String, dynamic>> live,
-  ) {
+    CollectionReference<Map<String, dynamic>> live, {
+    ValueListenable<bool>? slow,
+  }) {
     final chunks = <String, Map<int, List<Object?>>>{};
-    return live.snapshots().asyncMap((snapshot) async {
+    return pacedStream(
+      listen: live.snapshots,
+      fetch: live.get,
+      slow: slow,
+    ).asyncMap((snapshot) async {
       final runs = <LiveRun>[];
       for (final doc in snapshot.docs) {
         final d = doc.data();

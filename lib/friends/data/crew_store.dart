@@ -170,17 +170,22 @@ class CrewStore extends ChangeNotifier {
     // 빠져나옵니다(못 올린 끝내기가 있는 모집은 빠지지 않고 끝내기를 보냅니다).
     unawaited(_resumeFinishes(me.uid));
     unawaited(quitAbandonedRun());
-    _inviteSub ??= backend.watchInvites(me.uid).listen((invites) {
-      if (me.uid != _owner) return;
-      _invites = invites;
-      notifyListeners();
-      unawaited(_loadPeople({for (final i in invites) i.from}));
-    }, onError: (Object _) {
-      if (me.uid != _owner) return;
-      // 끊긴 연결은 다음 start() 때 새로 잇습니다.
-      _inviteSub?.cancel();
-      _inviteSub = null;
-    });
+    _inviteSub ??= backend
+        .watchInvites(me.uid)
+        .listen(
+          (invites) {
+            if (me.uid != _owner) return;
+            _invites = invites;
+            notifyListeners();
+            unawaited(_loadPeople({for (final i in invites) i.from}));
+          },
+          onError: (Object _) {
+            if (me.uid != _owner) return;
+            // 끊긴 연결은 다음 start() 때 새로 잇습니다.
+            _inviteSub?.cancel();
+            _inviteSub = null;
+          },
+        );
   }
 
   /// 앱을 켜 둔 동안 받은 크루 초대를 실시간으로 받습니다(알림 띠용). 로그아웃 상태면 아무것도 오지 않습니다.
@@ -960,7 +965,7 @@ class _CrewRunChannel implements LiveChannel {
 
   /// 큰 모집은 내 조 사람의 실시간 상태만 받습니다. 조는 출발할 때 정해지고 그 뒤로 바뀌지 않습니다.
   @override
-  Stream<List<LiveRun>> watchLive() async* {
+  Stream<List<LiveRun>> watchLive({ValueListenable<bool>? slow}) async* {
     final run = await store
         .watchRun(crewId, runId)
         .firstWhere((r) => r != null, orElse: () => null);
@@ -970,9 +975,10 @@ class _CrewRunChannel implements LiveChannel {
         crewId,
         runId,
         only: run.sameGroup(me).toSet(),
+        slow: slow,
       );
     } else {
-      yield* store.backend.watchRunLive(crewId, runId);
+      yield* store.backend.watchRunLive(crewId, runId, slow: slow);
     }
   }
 

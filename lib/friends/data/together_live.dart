@@ -55,7 +55,8 @@ abstract class LiveChannel {
   /// 함께 달리는 사람·결과가 바뀌면 알려 줍니다.
   Stream<void> watchMembers();
 
-  Stream<List<LiveRun>> watchLive();
+  /// 함께 달리는 사람들의 실시간 상태. [slow]가 true인 동안에는 10초에 한 번씩만 받습니다.
+  Stream<List<LiveRun>> watchLive({ValueListenable<bool>? slow});
   Future<void> send(LiveRun run, {required int sentPoints});
   Future<void> delete(String uid);
 
@@ -99,8 +100,8 @@ class _TogetherChannel implements LiveChannel {
       });
 
   @override
-  Stream<List<LiveRun>> watchLive() =>
-      store.backend.watchTogetherLive(togetherId);
+  Stream<List<LiveRun>> watchLive({ValueListenable<bool>? slow}) =>
+      store.backend.watchTogetherLive(togetherId, slow: slow);
 
   @override
   Future<void> send(LiveRun run, {required int sentPoints}) =>
@@ -136,13 +137,16 @@ class TogetherLive extends ChangeNotifier {
   /// 올리는 간격.
   static const interval = Duration(seconds: 5);
 
-  /// 집중 화면([focused])일 때 올리는 간격(2026-12-08 사용자 결정). 100명 모집에서 서버비의 대부분이
-  /// 5초마다 주고받는 위치라서, 숫자를 크게 보며 달리는 동안에는 덜 자주 올립니다. 지나간 길의 점은
-  /// 그대로 15m마다 찍어 함께 보내므로 선의 정확도는 같고, 팀원 지도에서 내 점이 덜 부드럽게 움직입니다.
+  /// 집중 화면([focused])일 때 팀원 소식을 받는 간격(2026-12-15 사용자 결정). 100명 모집에서 서버비의
+  /// 대부분이 5초마다 주고받는 위치라서, 숫자를 크게 보며 달리는 동안에는 지도를 잘 보지 않으니 덜 자주
+  /// 받습니다. 올리는 것은 집중 화면이어도 [interval] 그대로라, 걸으면서 지도를 보는 팀원에게는 내 위치가
+  /// 5초마다 갑니다. (2026-12-08~14에는 반대로 집중 화면인 사람이 10초마다 올렸습니다.)
   static const focusedInterval = Duration(seconds: 10);
 
   /// 러닝 화면이 집중 화면(시속 8km 이상)인지. 러닝 화면이 바뀔 때마다 알려 줍니다.
-  bool focused = false;
+  bool get focused => _focused.value;
+  set focused(bool value) => _focused.value = value;
+  final _focused = ValueNotifier(false);
 
   /// 멈춰 있어서 바뀐 게 없어도 이 간격마다 올려, 친구 폰이 '신호 없음'으로 보지 않게 합니다.
   static const heartbeat = Duration(seconds: 15);
@@ -183,7 +187,9 @@ class TogetherLive extends ChangeNotifier {
     _membersSub = _channel.watchMembers().listen((_) {
       if (!_closed && !_disposed) notifyListeners();
     }, onError: (Object _) {});
-    _liveSub = _channel.watchLive().listen(_onLive, onError: (Object _) {});
+    _liveSub = _channel
+        .watchLive(slow: _focused)
+        .listen(_onLive, onError: (Object _) {});
     _timer = Timer.periodic(interval, (_) => _publish());
   }
 
@@ -228,13 +234,6 @@ class TogetherLive extends ChangeNotifier {
       return;
     }
     if (force && !changed) return;
-    // 집중 화면에서는 [focusedInterval]마다 올립니다(확인은 [interval]마다 하므로 1초쯤 이르게 와도 올림).
-    if (!force &&
-        focused &&
-        sentAt != null &&
-        now.difference(sentAt) < focusedInterval - const Duration(seconds: 1)) {
-      return;
-    }
     if (force && sentAt != null) {
       final wait = minGap - now.difference(sentAt);
       if (wait > Duration.zero && wait <= minGap) {
