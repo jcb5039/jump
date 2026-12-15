@@ -61,7 +61,7 @@ struct IdleView: View {
           HStack(spacing: 4 * scale) {
             Image(systemName: "point.topleft.down.to.point.bottomright.curvepath")
               .font(.system(size: 11 * scale, weight: .semibold))
-            Text("점프").font(WatchTheme.title(14 * scale))
+            Text("JUMP").font(WatchTheme.title(14 * scale))
             Spacer()
           }
           Spacer(minLength: 4 * scale)
@@ -339,7 +339,7 @@ struct RunSummaryView: View {
         Button {
           phoneHint = true
         } label: {
-          Text("휴대폰에서 자세히 보기 ›")
+          Text("폰에서 자세히 보기 ›")
             .font(WatchTheme.label(11 * scale))
             .foregroundStyle(WatchTheme.label)
             .frame(maxWidth: .infinity)
@@ -350,7 +350,7 @@ struct RunSummaryView: View {
       .padding(.horizontal, 4)
     }
     .background(WatchTheme.background)
-    .alert("휴대폰에서 보기", isPresented: $phoneHint) {
+    .alert("폰에서 보기", isPresented: $phoneHint) {
       Button("확인", role: .cancel) {}
     } message: {
       Text(

@@ -1,9 +1,12 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show ValueListenable;
+
 import 'package:jump/friends/data/crew_store.dart';
 import 'package:jump/friends/data/friend_models.dart'
     show LiveRun, TogetherResult, privateRoute;
 import 'package:jump/friends/data/friend_store.dart';
+import 'package:jump/friends/data/paced_stream.dart';
 
 import 'fake_friend_backend.dart';
 
@@ -747,13 +750,17 @@ class FakeCrewBackend implements CrewBackend {
     String crewId,
     String runId, {
     Set<String>? only,
+    ValueListenable<bool>? slow,
   }) {
     if (only != null) watchedLiveOnly = only;
-    return _watch(
-      () => [
-        for (final l in [...?liveByRun['$crewId/$runId']?.values])
-          if (only == null || only.contains(l.uid)) l,
-      ],
+    List<LiveRun> now() => [
+      for (final l in [...?liveByRun['$crewId/$runId']?.values])
+        if (only == null || only.contains(l.uid)) l,
+    ];
+    return pacedStream(
+      listen: () => _watch(now),
+      fetch: () async => now(),
+      slow: slow,
     );
   }
 

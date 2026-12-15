@@ -41,6 +41,10 @@ final class WorkoutManager: NSObject, HKWorkoutSessionDelegate, HKLiveWorkoutBui
       return
     }
     starting = true
+    // 권한이 꺼져 운동을 못 시작해도, 시작했는데 심박이 안 와도 잠시 뒤 안내가 뜨게 해요.
+    DispatchQueue.main.asyncAfter(deadline: .now() + WatchModel.heartWait) {
+      WatchModel.shared.checkHeartMissing()
+    }
     let config = configuration ?? {
       let c = HKWorkoutConfiguration()
       c.activityType = .running
