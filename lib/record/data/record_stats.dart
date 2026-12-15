@@ -37,8 +37,11 @@ class StatsTotals {
 
 /// 지난 기간과 비교한 한 줄 문구. 늘었거나 빨라졌으면 [highlight]가 참입니다.
 class StatsChange {
-  const StatsChange(this.text, {this.highlight = false});
+  const StatsChange(this.text, {this.highlight = false, this.above});
   final String text;
+
+  /// [text] 바로 위에 작게 보이는 줄. 예: '지난달의 33%'. 없으면 보이지 않습니다.
+  final String? above;
   final bool highlight;
 }
 
@@ -214,13 +217,25 @@ class RecordStats {
   }
 
   /// 비교 카드 오른쪽의 거리 차이. 성장 중일 때만 강조합니다.
+  /// 성장 중인데 아직 지난 기간 전체보다 적으면 차이 대신
+  /// '지난달의 33%'와 '이번 달 2.15 km' 두 줄로 보입니다.
   StatsChange get distanceChange {
     final diff = _round2(current.km) - _round2(previous.km);
     final value = '${diff.abs().toStringAsFixed(2)} km';
     if (diff.abs() < .005) return StatsChange(value);
+    if (diff < 0 && trend == StatsTrend.growing) {
+      // 진행 중인 기간은 성장 중이어도 아직 지난 기간 전체보다 적을 수 있습니다.
+      // 이때 ▼를 보이면 하락처럼 읽히므로 지난 기간 전체의 몇 %까지 왔는지 말합니다.
+      final done = (_round2(current.km) / _round2(previous.km) * 100)
+          .round()
+          .clamp(0, 99);
+      return StatsChange(
+        '${isWeek ? '이번 주' : '이번 달'} ${current.km.toStringAsFixed(2)} km',
+        above: '${isWeek ? '지난주' : '지난달'}의 $done%',
+      );
+    }
     return StatsChange(
       '${diff > 0 ? '▲' : '▼'} $value',
-      // 진행 중인 기간은 예상으로 성장 중이어도 아직 지난 기간보다 적을 수 있습니다.
       highlight: diff > 0 && trend == StatsTrend.growing,
     );
   }
