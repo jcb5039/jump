@@ -90,7 +90,7 @@ class _RecordStatsViewState extends State<RecordStatsView> {
             icon: Icons.insights_outlined,
             title: '${stats.currentLabel} 기록이 없어요',
             body:
-                '달리면 ${stats.previousLabel}${stats.isWeek ? '와' : '과'} 비교해서 늘고 있는지\n줄고 있는지 알려드려요.',
+                '달리면 ${stats.previousLabel}${stats.isWeek ? '와' : '과'} 비교해서 성장 중인지\n정체 중인지 알려드려요.',
             actionLabel: stats.isCurrent ? '러닝 시작' : null,
             actionIcon: Icons.play_arrow_rounded,
             orange: true,
@@ -308,11 +308,12 @@ class _Badge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final growing = trend == StatsTrend.growing;
-    final color = growing ? AppColors.background : AppColors.textPrimary;
+    // 주황 위 글자·아이콘은 두 모드 모두 검정입니다.
+    final color = growing ? const Color(0xFF0B0B0B) : AppColors.textPrimary;
     final (icon, label) = switch (trend) {
-      StatsTrend.growing => (Icons.trending_up, '늘고 있어요'),
-      StatsTrend.steady => (Icons.arrow_forward, '비슷해요'),
-      StatsTrend.falling => (Icons.trending_down, '줄고 있어요'),
+      StatsTrend.growing => (Icons.trending_up, '성장 중'),
+      StatsTrend.steady => (Icons.arrow_forward, '정체 중'),
+      StatsTrend.falling => (Icons.trending_down, '하락 중'),
     };
     return Container(
       height: 32,
