@@ -157,6 +157,11 @@ struct BasicPage: View {
           Text(zone.mood).font(WatchTheme.label(11 * scale)).foregroundStyle(WatchTheme.label)
         }
         .padding(.top, 3 * scale)
+      } else if model.heartMissing {
+        Text("심박이 잡히지 않아요 · 심박 화면에서 확인")
+          .font(WatchTheme.label(11 * scale))
+          .foregroundStyle(WatchTheme.label)
+          .padding(.top, 6 * scale)
       }
       Spacer(minLength: 0)
     }
@@ -201,6 +206,13 @@ struct HeartPage: View {
             .font(WatchTheme.label(10 * scale))
             .foregroundStyle(WatchTheme.label)
         }
+      } else if model.heartMissing {
+        Text("심박이 잡히지 않아요").font(WatchTheme.title(12 * scale)).padding(.top, 6 * scale)
+        Text("아이폰 설정 › 개인정보 보호 및 보안 › 건강 › JUMP에서 심박을 허용하고, 워치를 손목에 맞게 차 주세요")
+          .font(WatchTheme.label(11 * scale))
+          .foregroundStyle(WatchTheme.label)
+          .fixedSize(horizontal: false, vertical: true)
+          .padding(.top, 3 * scale)
       } else {
         Text("심박을 재고 있어요")
           .font(WatchTheme.label(12 * scale))

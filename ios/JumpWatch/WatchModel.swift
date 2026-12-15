@@ -35,6 +35,8 @@ final class WatchModel: NSObject, ObservableObject, WCSessionDelegate {
   @Published private(set) var heartHistory: [Int] = []
   @Published private(set) var heartAverage: Int?
   @Published private(set) var heartMax: Int?
+  /// 달리기 시작하고 한참 지나도 심박이 안 들어와요(건강 권한이 꺼졌거나 워치가 손목에서 떨어짐).
+  @Published private(set) var heartMissing = false
   /// 1분당 걸음 수.
   @Published private(set) var cadence: Int?
   /// 심박 구간 기준이 되는 최대 심박.
@@ -250,6 +252,7 @@ final class WatchModel: NSObject, ObservableObject, WCSessionDelegate {
     guard bpm > 0 else { return }
     let value = Int(bpm.rounded())
     heartRate = value
+    heartMissing = false
     heartHistory.append(value)
     if heartHistory.count > Self.heartHistoryLimit {
       heartHistory.removeFirst(heartHistory.count - Self.heartHistoryLimit)
@@ -289,6 +292,14 @@ final class WatchModel: NSObject, ObservableObject, WCSessionDelegate {
     cadence = stepsPerMinute > 0 ? Int(stepsPerMinute.rounded()) : nil
   }
 
+  /// 운동을 시작하고 [heartWait] 초가 지나도 심박이 없으면 화면에 확인 안내를 띄워요.
+  func checkHeartMissing() {
+    if phase == .running, heartRate == nil { heartMissing = true }
+  }
+
+  /// 심박이 안 들어온다고 보기까지 기다리는 시간(초).
+  static let heartWait: TimeInterval = 30
+
   func setMaxHeartRate(_ value: Double) {
     DispatchQueue.main.async { self.maxHeartRate = value }
   }
@@ -303,6 +314,7 @@ final class WatchModel: NSObject, ObservableObject, WCSessionDelegate {
 
   private func resetSensors() {
     heartRate = nil
+    heartMissing = false
     heartHistory = []
     heartAverage = nil
     heartMax = nil
