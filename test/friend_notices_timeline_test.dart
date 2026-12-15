@@ -124,4 +124,72 @@ void main() {
     expect(find.text('모두 읽었어요'), findsOneWidget);
     expect(ProfileSettings.instance.noticesReadAt, now);
   });
+
+  testWidgets('알림을 보고 나갔다 다시 들어오면 빨간 점이 사라져요', (tester) async {
+    late FriendStore friends;
+    late CrewStore crew;
+    late TogetherStore together;
+    await tester.runAsync(() async {
+      final server = FakeFriendBackend()
+        ..profilesByUid[minji.uid] = minji
+        ..profilesByUid[seojun.uid] = seojun
+        ..friends[minji.uid] = {seojun.uid}
+        ..friends[seojun.uid] = {minji.uid};
+      server.clock = () => now;
+      server.friendSince['u1/u3'] = DateTime(2026, 10, 20, 9);
+      final crews = FakeCrewBackend(server)..clock = () => now;
+      crew = CrewStore(backend: crews, me: () => minji, clock: () => now);
+      friends = FriendStore(backend: server, me: () => minji, clock: () => now);
+      together = TogetherStore(
+        backend: server,
+        me: () => minji,
+        records: () async => const [],
+        clock: () => now,
+      );
+    });
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) => TextButton(
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => FriendNotificationsPage(
+                  friends: friends,
+                  together: together,
+                  crew: crew,
+                  records: () async => const [],
+                ),
+              ),
+            ),
+            child: const Text('열기'),
+          ),
+        ),
+      ),
+    );
+
+    Future<void> open() async {
+      await tester.tap(find.text('열기'));
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    // 처음 열면 새 알림이에요. 보는 동안에는 빨간 점이 그대로 있어요.
+    await open();
+    expect(find.textContaining('님과 친구가 됐어요'), findsOneWidget);
+    expect(find.text('새 알림 1개'), findsOneWidget);
+    expect(ProfileSettings.instance.noticesReadAt, isNull);
+
+    // 나가면 읽은 것으로 적혀요.
+    await tester.tap(find.byTooltip('뒤로'));
+    await tester.pumpAndSettle();
+    expect(ProfileSettings.instance.noticesReadAt, now);
+
+    // 다시 들어오면 빨간 점이 없어요.
+    await open();
+    expect(find.textContaining('님과 친구가 됐어요'), findsOneWidget);
+    expect(find.text('모두 읽었어요'), findsOneWidget);
+  });
 }

@@ -82,7 +82,8 @@ class _FriendNotificationsPageState extends State<FriendNotificationsPage> {
   /// 오늘 칼로리 퀘스트: (달성한 단계, 오늘 칼로리, 마지막 러닝이 끝난 때).
   (CalorieQuestStage, int, double, DateTime)? _quest;
 
-  /// 이 화면을 연 때 기준의 '읽은 때'. 화면을 보는 동안은 빨간 점을 그대로 둡니다.
+  /// 이 화면을 연 때 기준의 '읽은 때'. 화면을 보는 동안은 빨간 점을 그대로 두고,
+  /// 화면을 나갈 때 모두 읽은 것으로 적어 둡니다(다음에 열면 빨간 점이 없음).
   late DateTime? _readAt = ProfileSettings.instance.noticesReadAt;
 
   @override
@@ -203,6 +204,15 @@ class _FriendNotificationsPageState extends State<FriendNotificationsPage> {
       ProfileSettings.instance.noticesReadAt = now;
     });
     setState(() => _readAt = now);
+  }
+
+  /// 화면을 나갈 때: 보고 나간 알림은 읽은 것으로 적어 둡니다. 나가는 동안 점이 깜빡 사라지지 않게
+  /// 이 화면의 [_readAt]은 그대로 둡니다.
+  void _readOnLeave() {
+    final now = _now;
+    ProfileSettings.instance.update(() {
+      ProfileSettings.instance.noticesReadAt = now;
+    });
   }
 
   String _crewName(String crewId) => _crew.byId(crewId)?.name ?? '크루';
@@ -438,7 +448,14 @@ class _FriendNotificationsPageState extends State<FriendNotificationsPage> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context) => PopScope(
+    onPopInvokedWithResult: (didPop, _) {
+      if (didPop) _readOnLeave();
+    },
+    child: _page(context),
+  );
+
+  Widget _page(BuildContext context) => Scaffold(
     backgroundColor: AppColors.background,
     appBar: friendAppBar(
       context,
