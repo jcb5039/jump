@@ -276,12 +276,22 @@ class _CompareCard extends StatelessWidget {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
+                  if (change.above != null) ...[
+                    Text(
+                      change.above!,
+                      style: _text(15, weight: FontWeight.w800),
+                    ),
+                    const SizedBox(height: 4),
+                  ],
                   Text(
                     change.text,
                     style: _text(
                       20,
+                      // 윗줄이 있는 경우(성장 중인데 아직 지난 기간보다 적음)는 흐리게 하지 않습니다.
                       color: change.highlight
                           ? AppColors.primaryText
+                          : change.above != null
+                          ? AppColors.textPrimary
                           : AppColors.textSecondary,
                       weight: FontWeight.w800,
                     ),

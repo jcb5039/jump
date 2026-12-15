@@ -137,8 +137,9 @@ void main() {
       expect(tue.changePercent, closeTo(10, 1e-9));
       expect(tue.trend, StatsTrend.growing);
       expect(tue.headline, '지난주 이맘때보다 2.00 km 더 달렸어요');
-      // 아직 지난주 전체보다 적으니 ▼는 강조하지 않습니다.
-      expect(tue.distanceChange.text, '▼ 13.00 km');
+      // 아직 지난주 전체보다 적으니 ▼ 대신 지난주의 몇 %까지 왔는지 보여 줍니다(7 / 20).
+      expect(tue.distanceChange.above, '지난주의 35%');
+      expect(tue.distanceChange.text, '이번 주 7.00 km');
       expect(tue.distanceChange.highlight, isFalse);
     });
 
