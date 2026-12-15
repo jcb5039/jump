@@ -466,7 +466,7 @@ class _RunningStartPageState extends State<RunningStartPage>
     final fast = _session.runningFast;
     if (fast == _focused) return;
     _focused = fast;
-    // 집중 화면에서는 함께 달리는 사람에게 위치를 덜 자주(10초마다) 올립니다.
+    // 집중 화면에서는 함께 달리는 사람의 위치를 덜 자주(10초마다) 받습니다. 올리는 간격은 그대로입니다.
     _live?.focused = fast;
     if (fast) {
       // 지도를 옮겨 고정했으면 집중 화면이 되어도 그 자리에 둡니다.

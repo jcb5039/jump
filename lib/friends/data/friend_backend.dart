@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/foundation.dart' show ValueListenable;
 
 import 'friend_models.dart';
 import 'live_route.dart';
@@ -136,7 +137,10 @@ abstract class FriendBackend {
   Future<void> setTogetherLive(String id, LiveRun run, {int sentPoints = 0});
 
   /// 함께 달리는 사람들의 실시간 상태를 계속 지켜봅니다.
-  Stream<List<LiveRun>> watchTogetherLive(String id);
+  Stream<List<LiveRun>> watchTogetherLive(
+    String id, {
+    ValueListenable<bool>? slow,
+  });
 
   /// 달리기를 끝내면 내 실시간 상태(위치·지나간 길)를 지웁니다.
   Future<void> deleteTogetherLive(String id, String uid);
@@ -687,8 +691,10 @@ class FirebaseFriendBackend implements FriendBackend {
       );
 
   @override
-  Stream<List<LiveRun>> watchTogetherLive(String id) =>
-      LiveRoute.watch(_live(id));
+  Stream<List<LiveRun>> watchTogetherLive(
+    String id, {
+    ValueListenable<bool>? slow,
+  }) => LiveRoute.watch(_live(id), slow: slow);
 
   @override
   Future<void> deleteTogetherLive(String id, String uid) =>

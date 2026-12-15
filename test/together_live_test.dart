@@ -98,12 +98,19 @@ void main() {
     expect(server.liveById['t1'], isEmpty);
   });
 
-  testWidgets('shares every 10 seconds while the focus screen is on', (
-    tester,
-  ) async {
-    final (a, _) = await runTogether();
+  testWidgets('on the focus screen, shares every 5 seconds but hears friends '
+      'every 10 seconds', (tester) async {
+    final (a, b) = await runTogether();
     final live = TogetherLive('t1', store: a, clock: () => now)..start();
     addTearDown(live.dispose);
+    // 보는 사람(하은). 민지가 올린 소식을 받을 때마다 민지의 거리를 적어 둡니다.
+    final watching = TogetherLive('t1', store: b, clock: () => now)..start();
+    addTearDown(watching.dispose);
+    final heard = <double>[];
+    watching.addListener(() {
+      final km = watching.friends.single.run?.distanceKm;
+      if (km != null && (heard.isEmpty || heard.last != km)) heard.add(km);
+    });
 
     var meters = 1000.0;
     Future<void> tick() async {
@@ -121,23 +128,41 @@ void main() {
     await tick();
     expect(server.liveWrites, 1);
 
-    // 집중 화면: 5초 뒤에는 건너뛰고 10초 뒤에 올립니다.
+    expect(heard, hasLength(1));
+
+    // 올리는 사람이 집중 화면이어도 5초마다 올리고, 원래 화면인 친구는 5초마다 받습니다.
     live.focused = true;
     await tick();
-    expect(server.liveWrites, 1);
-    await tick();
-    expect(server.liveWrites, 2);
-    await tick();
-    expect(server.liveWrites, 2);
     await tick();
     expect(server.liveWrites, 3);
-
-    // 원래 화면으로 돌아오면 다시 5초마다 올립니다.
+    expect(heard, hasLength(3));
     live.focused = false;
+
+    // 보는 사람이 집중 화면이면 10초에 한 번만 받습니다(올리는 쪽은 그대로 5초).
+    watching.focused = true;
     await tick();
     expect(server.liveWrites, 4);
+    expect(heard, hasLength(3));
     await tick();
     expect(server.liveWrites, 5);
+    expect(heard, hasLength(4));
+    await tick();
+    expect(heard, hasLength(4));
+    await tick();
+    expect(server.liveWrites, 7);
+    expect(heard, hasLength(5));
+    // 건너뛴 소식이 아니라 가장 새 소식을 받습니다.
+    expect(heard.last, watching.friends.single.run!.distanceKm);
+    expect(heard.last, closeTo((1000 + 14 * 7) / 1000, 0.006));
+
+    // 원래 화면으로 돌아오면 바로 지금 소식을 받고, 다시 5초마다 받습니다.
+    watching.focused = false;
+    await tester.pump();
+    await tick();
+    expect(heard, hasLength(6));
+    await tick();
+    expect(heard, hasLength(7));
+    await watching.close();
     await live.close();
   });
 
