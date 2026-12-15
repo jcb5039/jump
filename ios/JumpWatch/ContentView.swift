@@ -31,7 +31,10 @@ struct ContentView: View {
         }
       }
     }
-    .background(Color.black)
+    .background(WatchTheme.background)
+    // 화면 모드가 바뀌면 모든 화면을 새 색으로 다시 그려요.
+    .id(model.light)
+    .environment(\.colorScheme, model.light ? .light : .dark)
   }
 }
 
@@ -134,7 +137,7 @@ struct CountdownView: View {
   var body: some View {
     VStack(spacing: 10 * scale) {
       ZStack {
-        Circle().stroke(Color(white: 0.2), lineWidth: 3 * scale)
+        Circle().stroke(WatchTheme.ring, lineWidth: 3 * scale)
         Circle()
           .trim(from: 0, to: progress)
           .stroke(WatchTheme.orange, style: .init(lineWidth: 3 * scale, lineCap: .round))
@@ -210,7 +213,7 @@ struct SplitAlertView: View {
     }
     .padding(.horizontal, 4)
     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-    .background(Color.black)
+    .background(WatchTheme.background)
     .contentShape(Rectangle())
     .onTapGesture { withAnimation { model.splitAlert = nil } }
   }
@@ -241,7 +244,7 @@ struct HeartAlertView: View {
       HStack(alignment: .center, spacing: 3) {
         ForEach(0..<5, id: \.self) { i in
           RoundedRectangle(cornerRadius: 2)
-            .fill(i == 4 ? WatchTheme.orange : Self.zoneColors[i])
+            .fill(i == 4 ? WatchTheme.orange : (WatchTheme.light ? Self.lightZoneColors : Self.zoneColors)[i])
             .frame(height: (i == 4 ? 7 : 5) * scale)
         }
       }
@@ -259,22 +262,27 @@ struct HeartAlertView: View {
       } label: {
         Text("확인")
           .font(WatchTheme.title(15 * scale))
-          .foregroundStyle(.black)
+          .foregroundStyle(WatchTheme.background)
           .frame(maxWidth: .infinity)
           .frame(height: 40 * scale)
-          .background(Capsule().fill(Color.white))
+          .background(Capsule().fill(WatchTheme.text))
       }
       .buttonStyle(.plain)
     }
     .padding(.horizontal, 4)
     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-    .background(Color.black)
+    .background(WatchTheme.background)
   }
 
   /// 시안 W10의 1~4구간 막대 색(어두운 회색에서 밝은 회색으로).
   private static let zoneColors: [Color] = [
     Color(red: 0.18, green: 0.21, blue: 0.24), Color(red: 0.24, green: 0.28, blue: 0.31),
     Color(red: 0.34, green: 0.38, blue: 0.42), Color(red: 0.49, green: 0.53, blue: 0.57),
+  ]
+  /// 라이트 모드의 1~4구간 막대 색(밝은 회색에서 진한 회색으로).
+  private static let lightZoneColors: [Color] = [
+    Color(red: 0.88, green: 0.89, blue: 0.9), Color(red: 0.78, green: 0.8, blue: 0.82),
+    Color(red: 0.64, green: 0.67, blue: 0.7), Color(red: 0.48, green: 0.52, blue: 0.56),
   ]
 }
 
@@ -321,10 +329,10 @@ struct RunSummaryView: View {
         } label: {
           Text("완료")
             .font(WatchTheme.title(15 * scale))
-            .foregroundStyle(.black)
+            .foregroundStyle(WatchTheme.background)
             .frame(maxWidth: .infinity)
             .frame(height: 40 * scale)
-            .background(Capsule().fill(Color.white))
+            .background(Capsule().fill(WatchTheme.text))
         }
         .buttonStyle(.plain)
         .padding(.top, 14 * scale)
@@ -341,7 +349,7 @@ struct RunSummaryView: View {
       }
       .padding(.horizontal, 4)
     }
-    .background(Color.black)
+    .background(WatchTheme.background)
     .alert("폰에서 보기", isPresented: $phoneHint) {
       Button("확인", role: .cancel) {}
     } message: {
@@ -390,20 +398,20 @@ struct RunSummaryView: View {
         HStack(spacing: 8 * scale) {
           Text("\(i + 1)")
             .font(isMain ? WatchTheme.title(11 * scale) : WatchTheme.label(11 * scale))
-            .foregroundStyle(isMain ? .white : WatchTheme.label)
+            .foregroundStyle(isMain ? WatchTheme.text : WatchTheme.label)
             .frame(width: 10 * scale, alignment: .leading)
           GeometryReader { geo in
             ZStack(alignment: .leading) {
-              Capsule().fill(Color(white: 0.17))
+              Capsule().fill(WatchTheme.button)
               Capsule()
-                .fill(isMain ? WatchTheme.orange : Color(white: 0.45))
+                .fill(isMain ? WatchTheme.orange : WatchTheme.pick(Color(white: 0.45), Color(white: 0.6)))
                 .frame(width: geo.size.width * summary.zoneSeconds[i] / longest)
             }
           }
           .frame(height: (isMain ? 5 : 4) * scale)
           Text(WatchFormat.clock(summary.zoneSeconds[i]))
             .font(isMain ? WatchTheme.title(11 * scale) : WatchTheme.label(11 * scale))
-            .foregroundStyle(isMain ? .white : WatchTheme.label)
+            .foregroundStyle(isMain ? WatchTheme.text : WatchTheme.label)
             .frame(width: 34 * scale, alignment: .trailing)
         }
       }
@@ -435,9 +443,9 @@ struct RouteSketch: View {
         }
         .offset(x: 6, y: 6)
         .stroke(WatchTheme.orange, style: StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
-        Circle().fill(Color.white).frame(width: 8, height: 8)
+        Circle().fill(WatchTheme.text).frame(width: 8, height: 8)
           .position(x: pts[0].x + 6, y: pts[0].y + 6)
-        Circle().stroke(Color.white, lineWidth: 2).frame(width: 9, height: 9)
+        Circle().stroke(WatchTheme.text, lineWidth: 2).frame(width: 9, height: 9)
           .position(x: pts[pts.count - 1].x + 6, y: pts[pts.count - 1].y + 6)
       }
     }

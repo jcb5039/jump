@@ -5,11 +5,28 @@ import SwiftUI
 enum WatchTheme {
   /// 앱의 주황(#FF7A00). 경로·현재 위치·시작과 지금 상태 강조에만 써요.
   static let orange = Color(red: 1, green: 0.478, blue: 0)
+
+  // MARK: 화면 모드
+
+  /// 폰 JUMP 의 화면 모드(라이트·다크)를 따라요. 폰이 바꿀 때마다 보내 주고, 처음엔 다크예요.
+  static var light: Bool { WatchModel.shared.light }
+  static func pick(_ dark: Color, _ light: Color) -> Color { self.light ? light : dark }
+
+  /// 화면 바탕.
+  static var background: Color { pick(.black, .white) }
+  /// 숫자·제목 글자.
+  static var text: Color { pick(.white, .black) }
   /// 라벨·단위 회색.
-  static let label = Color(white: 0.56)
-  static let divider = Color(white: 1, opacity: 0.16)
-  /// 조작 버튼 바탕.
-  static let button = Color(white: 0.17)
+  static var label: Color { pick(Color(white: 0.56), Color(white: 0.42)) }
+  static var divider: Color { pick(Color(white: 1, opacity: 0.16), Color(white: 0, opacity: 0.12)) }
+  /// 조작 버튼·칩 바탕.
+  static var button: Color { pick(Color(white: 0.17), Color(white: 0.9)) }
+  /// 심박 구간·1km 구간 막대의 꺼진 칸.
+  static var track: Color { pick(Color(white: 0.3), Color(white: 0.86)) }
+  /// 카운트다운 바깥 고리.
+  static var ring: Color { pick(Color(white: 0.2), Color(white: 0.88)) }
+  /// 심박 그래프 선.
+  static var graph: Color { pick(Color(white: 0.75), Color(white: 0.3)) }
 
   /// 가이드 기준 화면 폭(46mm, 208pt). 작은 워치는 이 비율로 줄여요.
   static let baseWidth: CGFloat = 208
