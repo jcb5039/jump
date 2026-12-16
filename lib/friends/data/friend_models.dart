@@ -250,6 +250,9 @@ class FriendReport {
     required this.reason,
     this.detail = '',
     this.recordId,
+    this.crewId,
+    this.messageId,
+    this.messageText,
   });
   final String reporter, target;
   final ReportReason reason;
@@ -257,6 +260,10 @@ class FriendReport {
   /// 신고 내용. 300자까지입니다.
   final String detail;
   final String? recordId;
+
+  /// 크루 채팅 메시지를 신고했을 때(2026-12-16) 그 크루·메시지 번호와 메시지 글.
+  /// 관리 화면에서 신고만 열어도 무슨 글인지 보이게 글을 함께 담습니다.
+  final String? crewId, messageId, messageText;
 
   static const maxDetail = 300;
 }

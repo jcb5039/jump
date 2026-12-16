@@ -193,5 +193,36 @@ void main() {
       expect(server.blocks[minji.uid], {haeun.uid});
       expect(server.friends[minji.uid], {seojun.uid});
     });
+
+    // 2026-12-16: 차단 풀기는 한 번 묻고 풀어요.
+    testWidgets('차단 풀기를 누르면 한 번 묻고, 취소하면 그대로, 풀기를 누르면 풀려요', (tester) async {
+      await open(tester);
+      await openMenu(tester);
+      await tester.tap(find.text('차단하기'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('차단하기').last);
+      await tester.pumpAndSettle();
+
+      // '차단한 사람' 칸은 목록 맨 아래에 있어요.
+      final unblock = find.text('차단 풀기');
+      await tester.scrollUntilVisible(
+        unblock,
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.tap(unblock);
+      await tester.pumpAndSettle();
+      expect(find.text('박하은 님 차단을 풀까요?'), findsOneWidget);
+      await tester.tap(find.text('취소'));
+      await tester.pumpAndSettle();
+      expect(server.blocks[minji.uid], {haeun.uid});
+
+      await tester.tap(unblock);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('차단 풀기').last);
+      await tester.pumpAndSettle();
+      expect(server.blocks[minji.uid] ?? const <String>{}, isEmpty);
+      expect(find.text('차단한 사람 1명'), findsNothing);
+    });
   });
 }

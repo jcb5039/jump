@@ -409,23 +409,178 @@ void main() {
       expect(find.text('나: 오늘 한강 한 바퀴 어때요?'), findsOneWidget);
     });
 
-    testWidgets('크루에서는 차단한 사람의 메시지도 보여요(2026-12-08)', (tester) async {
+    /// 박하은이 '반포 저녁런'에 들어와 [text]를 쓴 채팅방을 엽니다. 크루 번호를 돌려줍니다.
+    Future<String> openWithMessage(WidgetTester tester, String text) async {
+      late String id;
       await tester.runAsync(() async {
-        final id = await crewStore.create('반포 저녁런', [haeun]);
+        id = await crewStore.create('반포 저녁런', [haeun]);
         final b = storeFor(haeun)..start();
         await settle();
         await b.accept(b.invites.single);
-        await b.send(id, '광고 링크예요');
-        server.blocks[minji.uid] = {haeun.uid};
+        await b.send(id, text);
         await settle();
       });
-
       await open(tester);
       await tester.tap(find.bySemanticsLabel(RegExp('^반포 저녁런 크루 채팅방')));
       await tester.pumpAndSettle();
-      expect(find.text('광고 링크예요'), findsOneWidget);
-      expect(find.text('차단한 사용자의 메시지예요'), findsNothing);
+      return id;
+    }
+
+    // 2026-12-16: 채팅 메시지 가리기만 되돌림(모집 참여·초대 코드는 12-08 결정 그대로).
+    testWidgets('차단한 사람의 채팅 메시지는 내 화면에서 가려요', (tester) async {
+      server.blocks[minji.uid] = {haeun.uid};
+      await tester.runAsync(() => friends.refresh());
+      await openWithMessage(tester, '광고 링크예요');
+      expect(find.text('광고 링크예요'), findsNothing);
+      expect(find.text('차단한 사용자의 메시지예요'), findsOneWidget);
       expect(find.text('박하은 님이 들어왔어요'), findsOneWidget);
+
+      // 가린 메시지를 길게 누르면 신고만 할 수 있어요.
+      await tester.longPress(find.text('차단한 사용자의 메시지예요'));
+      await tester.pumpAndSettle();
+      expect(find.text('신고하기'), findsOneWidget);
+      expect(find.text('답장하기'), findsNothing);
+      expect(find.text('차단하기'), findsNothing);
+    });
+
+    testWidgets('남의 말풍선을 길게 누르면 답장·신고·차단, 내 말풍선은 답장만 보여요', (tester) async {
+      await openWithMessage(tester, '오늘 몇 시에 모여요?');
+      await tester.longPress(find.text('오늘 몇 시에 모여요?'));
+      await tester.pumpAndSettle();
+      expect(find.text('답장하기'), findsOneWidget);
+      expect(find.text('신고하기'), findsOneWidget);
+      expect(find.text('차단하기'), findsOneWidget);
+      await tester.tap(find.text('닫기'));
+      await tester.pumpAndSettle();
+
+      await tester.enterText(find.byType(TextField), '7시요');
+      await tester.pump();
+      await tester.tap(find.byTooltip('보내기'));
+      await tester.pumpAndSettle();
+      await tester.longPress(find.text('7시요'));
+      await tester.pumpAndSettle();
+      expect(find.text('답장하기'), findsOneWidget);
+      expect(find.text('신고하기'), findsNothing);
+      expect(find.text('차단하기'), findsNothing);
+    });
+
+    testWidgets('답장하기를 누르면 입력칸 위에 띠가 뜨고, 보내면 원래 글이 함께 보여요', (tester) async {
+      final id = await openWithMessage(tester, '오늘 몇 시에 모여요?');
+      await tester.longPress(find.text('오늘 몇 시에 모여요?'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('답장하기'));
+      await tester.pumpAndSettle();
+      expect(find.text('박하은 님에게 답장'), findsOneWidget);
+
+      // ✕로 취소하면 띠가 사라지고 보통 글로 나가요.
+      await tester.tap(find.byTooltip('답장 취소'));
+      await tester.pumpAndSettle();
+      expect(find.text('박하은 님에게 답장'), findsNothing);
+
+      await tester.longPress(find.text('오늘 몇 시에 모여요?'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('답장하기'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), '7시요');
+      await tester.pump();
+      await tester.tap(find.byTooltip('보내기'));
+      await tester.pumpAndSettle();
+
+      final sent = crews.messagesById[id]!.last;
+      expect(sent.text, '7시요');
+      expect(sent.reply?.uid, haeun.uid);
+      expect(sent.reply?.text, '오늘 몇 시에 모여요?');
+      // 풍선 안에 인용이 붙고(원래 글이 두 번 보임), 입력칸 위 띠는 사라져요.
+      expect(find.text('박하은 님에게 답장'), findsOneWidget);
+      expect(find.text('오늘 몇 시에 모여요?'), findsNWidgets(2));
+      expect(find.byTooltip('답장 취소'), findsNothing);
+    });
+
+    testWidgets('채팅 메시지를 신고하면 크루·메시지와 글이 함께 가고, 이어서 차단하면 가려져요', (tester) async {
+      final id = await openWithMessage(tester, '광고 링크예요');
+      await tester.longPress(find.text('광고 링크예요'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('신고하기'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('스팸 · 광고'));
+      await tester.pump();
+      await tester.tap(find.widgetWithText(FilledButton, '신고하기'));
+      await tester.pumpAndSettle();
+
+      final report = server.reports.single;
+      expect(report.target, haeun.uid);
+      expect(report.reason, ReportReason.spam);
+      expect(report.crewId, id);
+      expect(report.messageId, crews.messagesById[id]!.last.id);
+      expect(report.messageText, '광고 링크예요');
+
+      await tester.tap(find.text('박하은 님 차단하기'));
+      await tester.pumpAndSettle();
+      expect(find.text('박하은 님을 차단할까요?'), findsOneWidget);
+      await tester.tap(find.text('차단하기').last);
+      await tester.pumpAndSettle();
+      expect(server.blocks[minji.uid], contains(haeun.uid));
+      expect(find.text('광고 링크예요'), findsNothing);
+      expect(find.text('차단한 사용자의 메시지예요'), findsOneWidget);
+    });
+
+    testWidgets('인용을 누르면 멀리 있는 원래 메시지로 올라가요', (tester) async {
+      late String id;
+      await tester.runAsync(() async {
+        id = await crewStore.create('반포 저녁런', [haeun]);
+        final b = storeFor(haeun)..start();
+        await settle();
+        await b.accept(b.invites.single);
+        await b.send(id, '이번 주 토요일 어때요?');
+        final first = crews.messagesById[id]!.last;
+        // 사이에 다른 글이 많이 쌓여 원래 글이 처음 불러오는 50개 밖으로 밀려요(더 불러와서 찾아야 함).
+        for (var i = 1; i <= 70; i++) {
+          await b.send(id, '잡담 $i');
+        }
+        await crewStore.send(id, '좋아요', replyTo: first);
+        await settle();
+      });
+      await open(tester);
+      await tester.tap(find.bySemanticsLabel(RegExp('^반포 저녁런 크루 채팅방')));
+      await tester.pumpAndSettle();
+
+      // 원래 글의 말풍선(큰 글씨 15)은 아직 그려지지 않았고, 인용(작은 글씨)만 보여요.
+      final original = find.byWidgetPredicate(
+        (w) =>
+            w is Text && w.data == '이번 주 토요일 어때요?' && w.style?.fontSize == 15,
+      );
+      expect(original, findsNothing);
+      await tester.tap(find.text('박하은 님에게 답장'));
+      await tester.pumpAndSettle();
+      expect(original.hitTestable(), findsOneWidget);
+      expect(find.text('원래 메시지를 찾지 못했어요'), findsNothing);
+      // 잠깐 밝아졌다 돌아오는 시간이 지나요.
+      await tester.pump(const Duration(seconds: 2));
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('원래 메시지를 볼 수 없으면 인용을 눌렀을 때 알려 줘요', (tester) async {
+      late String id;
+      await tester.runAsync(() async {
+        id = await crewStore.create('반포 저녁런', [haeun]);
+        // 내가 볼 수 없는(없어진) 글에 단 답장.
+        await crews.sendMessage(
+          id,
+          minji.uid,
+          '좋아요',
+          reply: CrewReply(id: '없는 글', uid: haeun.uid, text: '예전 글'),
+        );
+        await settle();
+      });
+      await open(tester);
+      await tester.tap(find.bySemanticsLabel(RegExp('^반포 저녁런 크루 채팅방')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('예전 글'));
+      await tester.pumpAndSettle();
+      expect(find.text('원래 메시지를 찾지 못했어요'), findsOneWidget);
+      // 안내 글이 저절로 사라지는 시간이 지나요.
+      await tester.pump(const Duration(seconds: 10));
+      await tester.pumpAndSettle();
     });
 
     // 2026-12-11: 아래 친구 탭 빨간 점이 크루 채팅 때문이면 친구 화면의 '크루' 칸에도 점이 보여요.

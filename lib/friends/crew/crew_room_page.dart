@@ -1,20 +1,25 @@
 import 'dart:async';
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 
 import '../../design_system/app_colors.dart';
+import '../../design_system/app_sheet.dart';
 import '../../design_system/inline_notice.dart';
 import '../../common/run_format.dart';
 import '../data/crew_store.dart';
 import '../data/friend_store.dart';
+import '../feed/feed_menu.dart';
 import '../widgets/friend_widgets.dart';
 import 'crew_info_drawer.dart';
 import 'crew_run_pages.dart';
 import 'crew_team_result_page.dart';
 
 /// 17-8 크루 채팅방: 최근 메시지(위로 올리면 더 보기), 글자 보내기. 오른쪽 위 메뉴로 서랍(17-11)을 엽니다.
-/// 크루에서는 차단을 따지지 않아 차단한 사람의 메시지도 그대로 보입니다(2026-12-08). 방장이 나를 내보내면 '강제퇴장' 안내를 띄우고, 확인을 누르면 크루 목록으로 돌아갑니다.
+/// 말풍선·카드를 길게 누르면 답장하기·신고하기·차단하기 창이 뜹니다(2026-12-16, 애플 심사: 채팅에 신고·차단 필요).
+/// 차단한 사람의 메시지는 내 화면에서만 가려서 보여 줍니다(모집 참여·초대 코드는 12-08 결정대로 차단을 따지지 않음).
+/// 방장이 나를 내보내면 '강제퇴장' 안내를 띄우고, 확인을 누르면 크루 목록으로 돌아갑니다.
 /// '함께 시작'으로 함께 달리기 모집을 열고, 채팅방의 모집 카드에서 참여합니다.
 class CrewRoomPage extends StatefulWidget {
   const CrewRoomPage({
@@ -47,10 +52,37 @@ class CrewRoomPage extends StatefulWidget {
   State<CrewRoomPage> createState() => _CrewRoomPageState();
 }
 
+/// 길게 눌러 뜨는 창에서 고르는 일.
+enum _MessageAction { reply, report, block }
+
+/// 차단한 사람의 메시지 자리에 보이는 글.
+const _hiddenText = '차단한 사용자의 메시지예요';
+
 class _CrewRoomPageState extends State<CrewRoomPage> {
   CrewStore get _store => widget.store ?? CrewStore.instance;
 
   final _text = TextEditingController();
+  final _focus = FocusNode();
+
+  /// 답장할 메시지. 있으면 입력칸 위에 띠가 보이고, 보내면 그 메시지에 단 답장이 됩니다.
+  CrewMessage? _replyTo;
+
+  /// 인용을 누르면 원래 메시지로 올라가기 위한 것들(2026-12-16).
+  /// 목록은 보이는 줄만 그리므로, 메시지마다 표식([_keys])을 달아 두고 그 줄이 그려질 때까지 조금씩 올라갑니다.
+  final _scroll = ScrollController();
+  final Map<String, GlobalKey> _keys = {};
+  GlobalKey _keyOf(String id) => _keys[id] ??= GlobalKey(debugLabel: id);
+
+  /// 방금 찾아간 메시지. 잠깐 밝게 보여 줍니다.
+  String? _flashId;
+  Timer? _flashTimer;
+  bool _jumping = false;
+
+  /// 이전 메시지를 더 불러오는 동안 기다리는 것. 새 목록이 오면 끝납니다.
+  Completer<void>? _olderDone;
+
+  /// 원래 메시지를 찾으려고 이전 메시지를 더 불러오는 횟수 한도(50개씩, 서버 읽기가 한없이 늘지 않게).
+  static const _maxJumpLoads = 5;
   final _scaffold = GlobalKey<ScaffoldState>();
   StreamSubscription<Crew?>? _crewSub;
   StreamSubscription<List<CrewMessage>>? _messageSub;
@@ -92,23 +124,100 @@ class _CrewRoomPageState extends State<CrewRoomPage> {
       if (crew != null) unawaited(_store.loadPeople(crew.members));
     }, onError: (Object _) => setState(() => _gone = true));
     _listen();
+    // 차단하거나 풀면 가린 메시지를 바로 다시 그립니다.
+    widget.friends.addListener(_onFriends);
     unawaited(_store.markRead(widget.id));
     // 이 방을 보는 동안에는 이 크루의 채팅 알림 띠를 띄우지 않습니다.
     _store.openedRoom(widget.id);
   }
 
+  void _onFriends() {
+    if (mounted) setState(() {});
+  }
+
+  Set<String> get _blockedIds => {
+    for (final p in widget.friends.blocked) p.uid,
+  };
+
   void _listen() {
     _messageSub?.cancel();
-    _messageSub = _store.messages(widget.id, limit: _limit).listen((list) {
-      if (!mounted) return;
-      final fresh = list.length != _messages.length;
-      setState(() {
-        _messages = list;
-        _loadingOlder = false;
-      });
-      unawaited(_store.loadPeople({for (final m in list) m.uid}));
-      if (fresh) unawaited(_store.markRead(widget.id));
-    }, onError: (Object _) {});
+    _messageSub = _store
+        .messages(widget.id, limit: _limit)
+        .listen(
+          (list) {
+            if (!mounted) return;
+            final fresh = list.length != _messages.length;
+            setState(() {
+              _messages = list;
+              _loadingOlder = false;
+            });
+            _olderDone?.complete();
+            _olderDone = null;
+            unawaited(_store.loadPeople({for (final m in list) m.uid}));
+            if (fresh) unawaited(_store.markRead(widget.id));
+          },
+          onError: (Object _) {
+            _olderDone?.complete();
+            _olderDone = null;
+          },
+        );
+  }
+
+  /// 인용을 눌렀을 때: 원래 메시지 [id]가 보이는 곳으로 올라가고 잠깐 밝게 보여 줍니다.
+  /// 아직 안 불러온 오래된 글이면 50개씩 더 불러오며 찾고, 그래도 없으면(한도를 넘었거나 내가 들어오기
+  /// 전의 글) 입력칸 위에 알립니다.
+  Future<void> _jumpTo(String id) async {
+    if (_jumping) return;
+    _jumping = true;
+    _notices.clear('send');
+    try {
+      var loads = 0;
+      while (!_messages.any((m) => m.id == id)) {
+        // 불러온 수가 한도보다 적으면 더 오래된 글이 없는 것입니다.
+        if (_messages.length < _limit || loads >= _maxJumpLoads) {
+          _notices.show('send', '원래 메시지를 찾지 못했어요');
+          return;
+        }
+        loads += 1;
+        final done = _olderDone ??= Completer<void>();
+        _loadOlder();
+        await done.future.timeout(const Duration(seconds: 8), onTimeout: () {});
+        if (!mounted) return;
+      }
+      // 원래 글은 답장보다 먼저 쓴 글이라 늘 위쪽에 있습니다. 그 줄이 그려질 때까지 화면 높이만큼씩 올라갑니다.
+      for (var step = 0; step < 400; step++) {
+        final target = _keys[id]?.currentContext;
+        if (target != null && target.mounted) {
+          await Scrollable.ensureVisible(
+            target,
+            alignment: 0.5,
+            duration: const Duration(milliseconds: 250),
+            curve: Curves.easeOut,
+          );
+          if (!mounted) return;
+          _flashTimer?.cancel();
+          setState(() => _flashId = id);
+          _flashTimer = Timer(const Duration(milliseconds: 1200), () {
+            if (mounted) setState(() => _flashId = null);
+          });
+          return;
+        }
+        if (!_scroll.hasClients) break;
+        final pos = _scroll.position;
+        if (pos.pixels >= pos.maxScrollExtent) break;
+        _scroll.jumpTo(
+          math.min(
+            pos.pixels + pos.viewportDimension * 0.8,
+            pos.maxScrollExtent,
+          ),
+        );
+        await WidgetsBinding.instance.endOfFrame;
+        if (!mounted) return;
+      }
+      _notices.show('send', '원래 메시지를 찾지 못했어요');
+    } finally {
+      _jumping = false;
+    }
   }
 
   /// 맨 위까지 올리면 저절로 50개씩 더 불러옵니다(2026-12-11, 예전에는 '이전 메시지 보기' 버튼).
@@ -137,9 +246,13 @@ class _CrewRoomPageState extends State<CrewRoomPage> {
       CrewRoomPage._openRoutes.remove(widget.id);
     }
     _store.closedRoom(widget.id);
+    widget.friends.removeListener(_onFriends);
     _crewSub?.cancel();
     _messageSub?.cancel();
     _text.dispose();
+    _focus.dispose();
+    _scroll.dispose();
+    _flashTimer?.cancel();
     _notices.dispose();
     super.dispose();
   }
@@ -150,13 +263,79 @@ class _CrewRoomPageState extends State<CrewRoomPage> {
     setState(() => _sending = true);
     _notices.clear('send');
     try {
-      await _store.send(widget.id, text);
+      await _store.send(widget.id, text, replyTo: _replyTo);
       _text.clear();
+      _replyTo = null;
     } on FriendException catch (e) {
       // 쓴 글은 지우지 않고 남겨 다시 보낼 수 있게 합니다.
       if (mounted) _notices.show('send', e.message);
     } finally {
       if (mounted) setState(() => _sending = false);
+    }
+  }
+
+  /// 말풍선·카드를 길게 눌렀을 때: 답장하기 · 신고하기 · 차단하기.
+  /// 내 메시지는 답장만, 차단한 사람의 메시지는 신고만 보입니다.
+  Future<void> _openMenu(CrewMessage m) async {
+    final mine = m.uid == _store.me?.uid;
+    final blocked = _blockedIds.contains(m.uid);
+    final person =
+        _store.person(m.uid) ??
+        PublicProfile(uid: m.uid, name: _store.nameOf(m.uid), id: '');
+    final action = await showFriendSheet<_MessageAction>(
+      context,
+      (_) => _MessageMenuSheet(
+        person: person,
+        text: blocked ? _hiddenText : m.text,
+        canReply: !blocked,
+        canReport: !mine,
+        canBlock: !mine && !blocked,
+      ),
+    );
+    if (!mounted || action == null) return;
+    switch (action) {
+      case _MessageAction.reply:
+        setState(() => _replyTo = m);
+        _focus.requestFocus();
+      case _MessageAction.report:
+        // 친구 목록과 같은 신고 화면. 어느 메시지인지 알 수 있게 크루·메시지 번호와 글을 함께 보냅니다.
+        final thenBlock = await Navigator.of(context).push(
+          MaterialPageRoute<bool>(
+            builder: (_) => ReportPage(
+              person: person,
+              onSubmit: (reason, detail) => widget.friends.report(
+                person,
+                reason,
+                detail: detail,
+                crewId: widget.id,
+                messageId: m.id,
+                messageText: m.text,
+              ),
+            ),
+          ),
+        );
+        if (thenBlock == true && mounted) await _block(person);
+      case _MessageAction.block:
+        await _block(person);
+    }
+  }
+
+  /// 차단 확인 창(친구 쪽과 같은 것)을 띄우고 차단합니다. 안 되면 입력칸 위에 이유를 보여 줍니다.
+  Future<void> _block(PublicProfile person) async {
+    final ok = await showFriendSheet<bool>(
+      context,
+      (_) => BlockConfirmSheet(person: person),
+    );
+    if (ok != true || !mounted) return;
+    _notices.clear('send');
+    try {
+      await widget.friends.block(person);
+      // 차단한 사람에게 쓰던 답장은 거둡니다.
+      if (mounted && _replyTo?.uid == person.uid) {
+        setState(() => _replyTo = null);
+      }
+    } on FriendException catch (e) {
+      if (mounted) _notices.show('send', e.message);
     }
   }
 
@@ -348,6 +527,12 @@ class _CrewRoomPageState extends State<CrewRoomPage> {
                     id: 'send',
                     padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
                   ),
+                  if (_replyTo case final to?)
+                    _ReplyBar(
+                      name: _store.nameOf(to.uid),
+                      text: to.text,
+                      onCancel: () => setState(() => _replyTo = null),
+                    ),
                   _composer(),
                 ],
               ),
@@ -374,6 +559,7 @@ class _CrewRoomPageState extends State<CrewRoomPage> {
 
   Widget _list() {
     final me = _store.me?.uid;
+    final blocked = _blockedIds;
     final items = <Widget>[];
     DateTime? lastDay;
     for (final m in _messages) {
@@ -385,12 +571,14 @@ class _CrewRoomPageState extends State<CrewRoomPage> {
       }
       // 모집 카드(run)와, 끝난 모집을 공유한 카드(share)는 같은 카드를 씁니다. 공유 카드는 끝난
       // 모집이라 시안 E 카드로 보입니다(2026-12-05).
+      // 차단한 사람이 공유한 카드는 글처럼 가립니다(아래 글자 풍선으로).
       if ((m.kind == CrewMessageKind.run || m.kind == CrewMessageKind.share) &&
-          m.runId != null) {
+          m.runId != null &&
+          !(m.kind == CrewMessageKind.share && blocked.contains(m.uid))) {
         // 17-10: 연 사람의 말풍선 자리에 카드가 붙습니다. 참여하지 못하면 카드 바로 아래에 이유가 보입니다.
         items.add(
           Column(
-            key: ValueKey(m.id),
+            key: _keyOf(m.id),
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               _Sender(
@@ -399,6 +587,7 @@ class _CrewRoomPageState extends State<CrewRoomPage> {
                 initial: _store.person(m.uid)?.initial ?? '·',
                 photo: _photoOf(m.uid, me),
                 at: at,
+                onLongPress: () => _openMenu(m),
                 child: CrewRunCard(
                   crewId: widget.id,
                   runId: m.runId!,
@@ -436,12 +625,32 @@ class _CrewRoomPageState extends State<CrewRoomPage> {
         // 모집 번호가 없는 공유(예전 앱)는 글로 보입니다.
         m.kind == CrewMessageKind.text || m.kind == CrewMessageKind.share
             ? _Sender(
+                key: _keyOf(m.id),
                 mine: m.uid == me,
                 name: _store.nameOf(m.uid),
                 initial: _store.person(m.uid)?.initial ?? '·',
                 photo: _photoOf(m.uid, me),
                 at: at,
-                child: _BubbleText(text: m.text, mine: m.uid == me),
+                onLongPress: () => _openMenu(m),
+                child: _BubbleText(
+                  text: blocked.contains(m.uid) ? _hiddenText : m.text,
+                  mine: m.uid == me,
+                  hidden: blocked.contains(m.uid),
+                  flash: m.id == _flashId,
+                  // 인용을 누르면 원래 메시지로 올라갑니다.
+                  onReplyTap: m.reply == null
+                      ? null
+                      : () => _jumpTo(m.reply!.id),
+                  // 답장이면 원래 글을 위에 작게 붙입니다. 차단한 사람의 글은 인용도 가립니다.
+                  replyName: m.reply == null || blocked.contains(m.uid)
+                      ? null
+                      : _store.nameOf(m.reply!.uid),
+                  replyText: m.reply == null
+                      ? ''
+                      : blocked.contains(m.reply!.uid)
+                      ? _hiddenText
+                      : m.reply!.text,
+                ),
               )
             : _Notice(text: _noticeText(m)),
       );
@@ -463,6 +672,7 @@ class _CrewRoomPageState extends State<CrewRoomPage> {
     ];
     // 새 메시지가 아래에 오도록 거꾸로 쌓고, 처음에는 맨 아래를 보여 줍니다. 줄 사이는 시안대로 14.
     return ListView.separated(
+      controller: _scroll,
       reverse: true,
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
       itemCount: children.length,
@@ -539,6 +749,7 @@ class _CrewRoomPageState extends State<CrewRoomPage> {
             label: '메시지 입력',
             child: TextField(
               controller: _text,
+              focusNode: _focus,
               minLines: 1,
               maxLines: 4,
               maxLength: CrewMessage.maxText,
@@ -663,11 +874,13 @@ class _Notice extends StatelessWidget {
 /// 글자 풍선과 함께 달리기 카드가 같이 씁니다.
 class _Sender extends StatelessWidget {
   const _Sender({
+    super.key,
     required this.mine,
     required this.name,
     required this.initial,
     this.photo,
     required this.at,
+    this.onLongPress,
     required this.child,
   });
 
@@ -675,10 +888,16 @@ class _Sender extends StatelessWidget {
   final String name, initial;
   final Uint8List? photo;
   final DateTime at;
+
+  /// 풍선·카드를 길게 눌렀을 때(답장·신고·차단 창).
+  final VoidCallback? onLongPress;
   final Widget child;
 
   @override
   Widget build(BuildContext context) {
+    final child = onLongPress == null
+        ? this.child
+        : GestureDetector(onLongPress: onLongPress, child: this.child);
     final time = Text(
       clockText(at),
       style: TextStyle(
@@ -749,19 +968,47 @@ class _Sender extends StatelessWidget {
 
 /// 글자 풍선: 최대 폭 236, 안쪽 여백 10×13. 다른 사람은 회색(왼쪽 위만 4), 나는 흰색(오른쪽 위만 4).
 class _BubbleText extends StatelessWidget {
-  const _BubbleText({required this.text, required this.mine});
+  const _BubbleText({
+    required this.text,
+    required this.mine,
+    this.hidden = false,
+    this.replyName,
+    this.replyText = '',
+    this.flash = false,
+    this.onReplyTap,
+  });
 
   final String text;
   final bool mine;
 
+  /// 차단한 사람의 메시지라 가린 글이면 true(흐린 기울임 글씨).
+  final bool hidden;
+
+  /// 답장이면 원래 글을 쓴 사람과 그 글 앞부분. 풍선 안 위쪽에 작게 붙습니다.
+  final String? replyName;
+  final String replyText;
+
+  /// 인용을 눌러 방금 찾아온 메시지면 true. 잠깐 밝게 보입니다.
+  final bool flash;
+
+  /// 인용 부분을 눌렀을 때(원래 메시지로 이동).
+  final VoidCallback? onReplyTap;
+
   @override
   Widget build(BuildContext context) => ConstrainedBox(
     constraints: const BoxConstraints(maxWidth: 236),
-    child: Container(
+    child: AnimatedContainer(
+      duration: const Duration(milliseconds: 250),
       padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 10),
       decoration: BoxDecoration(
         // 내 말풍선도 다른 사람 말풍선과 같은 색입니다(2026-12-03). 내 말은 오른쪽에 붙어 구분됩니다.
-        color: AppColors.card,
+        // 방금 찾아온 메시지는 글자색을 조금 섞어 잠깐 밝게(라이트에서는 어둡게) 보입니다.
+        color: flash
+            ? Color.alphaBlend(
+                AppColors.textPrimary.withValues(alpha: 0.14),
+                AppColors.card,
+              )
+            : AppColors.card,
         borderRadius: mine
             ? const BorderRadius.only(
                 topLeft: Radius.circular(16),
@@ -776,16 +1023,227 @@ class _BubbleText extends StatelessWidget {
                 bottomRight: Radius.circular(16),
               ),
       ),
-      child: Text(
-        text,
-        style: TextStyle(
-          fontSize: 15,
-          height: 1.4,
-          letterSpacing: -0.15,
-          color: AppColors.textPrimary,
-        ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (replyName case final name?) ...[
+            // 인용: 왼쪽 세로줄, 닉네임과 원래 글 한 줄(넘치면 '…'). 누르면 원래 메시지로 올라갑니다.
+            Semantics(
+              button: onReplyTap != null,
+              hint: onReplyTap == null ? null : '원래 메시지로 이동',
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: onReplyTap,
+                child: _quote(name),
+              ),
+            ),
+            const SizedBox(height: 8),
+          ],
+          Text(
+            text,
+            style: TextStyle(
+              fontSize: 15,
+              height: 1.4,
+              letterSpacing: -0.15,
+              fontStyle: hidden ? FontStyle.italic : null,
+              color: hidden ? AppColors.textTertiary : AppColors.textPrimary,
+            ),
+          ),
+        ],
       ),
     ),
+  );
+
+  Widget _quote(String name) => Container(
+    padding: const EdgeInsets.only(left: 8),
+    decoration: BoxDecoration(
+      border: Border(left: BorderSide(color: AppColors.textTertiary, width: 2)),
+    ),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          '$name 님에게 답장',
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
+            height: 1.3,
+            color: AppColors.textSecondary,
+          ),
+        ),
+        const SizedBox(height: 2),
+        Text(
+          replyText,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+            fontSize: 13,
+            height: 1.3,
+            letterSpacing: -0.13,
+            color: AppColors.textTertiary,
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+/// 입력칸 위 답장 띠: '○○ 님에게 답장'과 원래 글 한 줄, 오른쪽 ✕로 취소.
+class _ReplyBar extends StatelessWidget {
+  const _ReplyBar({
+    required this.name,
+    required this.text,
+    required this.onCancel,
+  });
+
+  final String name, text;
+  final VoidCallback onCancel;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.fromLTRB(16, 6, 4, 6),
+    decoration: BoxDecoration(
+      color: AppColors.background,
+      border: Border(top: BorderSide(color: AppColors.divider)),
+    ),
+    child: Row(
+      children: [
+        FriendIcon(
+          FriendIconKind.reply,
+          size: 18,
+          color: AppColors.textSecondary,
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                '$name 님에게 답장',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  height: 1.3,
+                  color: AppColors.textSecondary,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                text,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 13,
+                  height: 1.3,
+                  letterSpacing: -0.13,
+                  color: AppColors.textTertiary,
+                ),
+              ),
+            ],
+          ),
+        ),
+        // 취소해도 키보드는 내리지 않습니다(입력칸의 일부로 봄).
+        TextFieldTapRegion(
+          child: FriendIconButton(
+            icon: FriendIconKind.close,
+            tooltip: '답장 취소',
+            onPressed: onCancel,
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+/// 말풍선을 길게 누르면 뜨는 창: 쓴 사람·글 한 줄, 답장하기 · 신고하기 · 차단하기, 닫기.
+/// 친구 쪽 더보기 창(17-16)과 같은 모양입니다.
+class _MessageMenuSheet extends StatelessWidget {
+  const _MessageMenuSheet({
+    required this.person,
+    required this.text,
+    required this.canReply,
+    required this.canReport,
+    required this.canBlock,
+  });
+
+  final PublicProfile person;
+  final String text;
+  final bool canReply, canReport, canBlock;
+
+  @override
+  Widget build(BuildContext context) => FriendSheetFrame(
+    children: [
+      const SizedBox(height: 22),
+      Row(
+        children: [
+          FriendAvatar(initial: person.initial, photo: person.photo),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  person.name,
+                  style: const TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.w700,
+                    height: 1,
+                    letterSpacing: -0.255,
+                  ),
+                ),
+                const SizedBox(height: 7),
+                Text(
+                  text,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w500,
+                    height: 1.2,
+                    color: AppColors.textTertiary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+      const SizedBox(height: 14),
+      if (canReply)
+        FriendMenuItem(
+          icon: FriendIconKind.reply,
+          title: '답장하기',
+          subtitle: '이 메시지에 답장을 써요',
+          onTap: () => Navigator.pop(context, _MessageAction.reply),
+        ),
+      if (canReport)
+        FriendMenuItem(
+          icon: FriendIconKind.report,
+          title: '신고하기',
+          subtitle: '부적절한 메시지나 행동을 알려주세요',
+          onTap: () => Navigator.pop(context, _MessageAction.report),
+        ),
+      if (canBlock)
+        FriendMenuItem(
+          icon: FriendIconKind.block,
+          title: '차단하기',
+          subtitle: '이 사람의 메시지가 보이지 않게 해요',
+          onTap: () => Navigator.pop(context, _MessageAction.block),
+        ),
+      const SizedBox(height: 14),
+      FriendSheetButton(
+        label: '닫기',
+        height: 56,
+        onPressed: () => Navigator.pop(context),
+      ),
+    ],
   );
 }
 

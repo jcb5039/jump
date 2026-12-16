@@ -607,11 +607,22 @@ service cloud.firestore {
           && request.resource.data.uid == request.auth.uid
           && request.resource.data.createdAt == request.time
           && (
+            // reply: 다른 메시지에 단 답장(2026-12-16). 원래 메시지 번호·쓴 사람·글 앞 100자.
             (request.resource.data.kind == 'text'
-              && request.resource.data.keys().hasOnly(['uid', 'kind', 'text', 'createdAt'])
+              && request.resource.data.keys().hasOnly(['uid', 'kind', 'text', 'reply', 'createdAt'])
               && request.resource.data.text is string
               && request.resource.data.text.size() >= 1
               && request.resource.data.text.size() <= 1000
+              && (!('reply' in request.resource.data)
+                || (request.resource.data.reply is map
+                  && request.resource.data.reply.keys().hasOnly(['id', 'uid', 'text'])
+                  && request.resource.data.reply.keys().hasAll(['id', 'uid', 'text'])
+                  && request.resource.data.reply.id is string
+                  && request.resource.data.reply.id.size() >= 1 && request.resource.data.reply.id.size() <= 100
+                  && request.resource.data.reply.uid is string
+                  && request.resource.data.reply.uid.size() >= 1 && request.resource.data.reply.uid.size() <= 128
+                  && request.resource.data.reply.text is string
+                  && request.resource.data.reply.text.size() <= 100))
               && request.auth.uid in crewDoc(crewId).data.members)
             || (request.resource.data.kind == 'join'
               && request.resource.data.keys().hasOnly(['uid', 'kind', 'createdAt'])
@@ -684,11 +695,12 @@ service cloud.firestore {
 
     // 신고. 인증을 마친 사람이 자기 이름으로 올리기만 하고, 앱에서는 아무도 읽거나 고치지 못합니다
     // (Firebase 관리 화면에서 확인). 사유는 앱의 ReportReason 이름, 내용은 300자까지입니다.
+    // 크루 채팅 메시지를 신고하면 크루·메시지 번호와 메시지 글(1000자까지)을 함께 담습니다(2026-12-16).
     match /reports/{reportId} {
       allow get, list, update, delete: if false;
       allow create: if signedIn()
         && verified()
-        && request.resource.data.keys().hasOnly(['reporter', 'target', 'reason', 'detail', 'recordId', 'createdAt'])
+        && request.resource.data.keys().hasOnly(['reporter', 'target', 'reason', 'detail', 'recordId', 'crewId', 'messageId', 'messageText', 'createdAt'])
         && request.resource.data.keys().hasAll(['reporter', 'target', 'reason', 'createdAt'])
         && request.resource.data.reporter == request.auth.uid
         && request.resource.data.target is string
@@ -699,6 +711,12 @@ service cloud.firestore {
           || (request.resource.data.detail is string && request.resource.data.detail.size() <= 300))
         && (!('recordId' in request.resource.data)
           || (request.resource.data.recordId is string && request.resource.data.recordId.size() <= 100))
+        && (!('crewId' in request.resource.data)
+          || (request.resource.data.crewId is string && request.resource.data.crewId.size() <= 100))
+        && (!('messageId' in request.resource.data)
+          || (request.resource.data.messageId is string && request.resource.data.messageId.size() <= 100))
+        && (!('messageText' in request.resource.data)
+          || (request.resource.data.messageText is string && request.resource.data.messageText.size() <= 1000))
         && request.resource.data.createdAt == request.time;
     }
 

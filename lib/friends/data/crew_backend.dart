@@ -52,7 +52,13 @@ abstract class CrewBackend {
   });
 
   /// 글자 메시지를 보내고, 목록에 보일 마지막 메시지도 바꿉니다.
-  Future<void> sendMessage(String id, String uid, String text);
+  /// [reply]가 있으면 그 메시지에 단 답장입니다.
+  Future<void> sendMessage(
+    String id,
+    String uid,
+    String text, {
+    CrewReply? reply,
+  });
 
   /// 끝난 모집 [runId]를 채팅방에 카드로 올립니다. [text]는 예전 앱이 보여 줄 글입니다.
   Future<void> shareRun(String id, String uid, String runId, String text);
@@ -250,6 +256,13 @@ class FirebaseCrewBackend implements CrewBackend {
     );
   }
 
+  static CrewReply? _toReply(Object? d) {
+    if (d is! Map) return null;
+    final id = d['id'], uid = d['uid'], text = d['text'];
+    if (id is! String || uid is! String || text is! String) return null;
+    return CrewReply(id: id, uid: uid, text: text);
+  }
+
   static CrewMessage _toMessage(String id, Map<String, dynamic> d) =>
       CrewMessage(
         id: id,
@@ -266,6 +279,7 @@ class FirebaseCrewBackend implements CrewBackend {
             : '',
         target: d['target'] is String ? d['target'] as String : null,
         runId: d['runId'] is String ? d['runId'] as String : null,
+        reply: _toReply(d['reply']),
         // 막 보낸 메시지는 서버 시각이 정해지기 전이라 비어 있습니다.
         createdAt: _time(d['createdAt']),
       );
@@ -380,7 +394,12 @@ class FirebaseCrewBackend implements CrewBackend {
           );
 
   @override
-  Future<void> sendMessage(String id, String uid, String text) => _run(() {
+  Future<void> sendMessage(
+    String id,
+    String uid,
+    String text, {
+    CrewReply? reply,
+  }) => _run(() {
     final preview = text.length > CrewLastMessage.maxText
         ? text.substring(0, CrewLastMessage.maxText)
         : text;
@@ -389,6 +408,8 @@ class FirebaseCrewBackend implements CrewBackend {
             'uid': uid,
             'kind': CrewMessageKind.text.name,
             'text': text,
+            if (reply != null)
+              'reply': {'id': reply.id, 'uid': reply.uid, 'text': reply.text},
             'createdAt': FieldValue.serverTimestamp(),
           })
           ..update(_crews.doc(id), {

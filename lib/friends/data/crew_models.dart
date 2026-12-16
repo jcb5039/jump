@@ -180,6 +180,25 @@ class CrewLastMessage {
 /// 글(text)로 보여 줍니다.
 enum CrewMessageKind { text, join, leave, kick, run, share }
 
+/// 답장한 원래 메시지(2026-12-16). 원래 메시지를 다시 읽지 않아도 보이게 글 앞부분을 함께 담습니다.
+@immutable
+class CrewReply {
+  const CrewReply({required this.id, required this.uid, required this.text});
+
+  /// 원래 메시지 번호, 쓴 사람, 글 앞부분([maxText]자까지).
+  final String id, uid, text;
+
+  /// 인용으로 담는 글자 수(서버 규칙과 같음).
+  static const maxText = 100;
+
+  /// [m]에 답장할 때 담을 것.
+  factory CrewReply.to(CrewMessage m) => CrewReply(
+    id: m.id,
+    uid: m.uid,
+    text: m.text.length > maxText ? m.text.substring(0, maxText) : m.text,
+  );
+}
+
 /// 채팅방 메시지 하나.
 @immutable
 class CrewMessage {
@@ -191,6 +210,7 @@ class CrewMessage {
     this.text = '',
     this.target,
     this.runId,
+    this.reply,
   });
   final String id;
 
@@ -204,6 +224,9 @@ class CrewMessage {
 
   /// 모집 카드(run)·공유 카드(share)면 그 모집 번호. 모집 카드의 제목은 [text]에 있습니다.
   final String? runId;
+
+  /// 다른 메시지에 단 답장이면 그 원래 메시지. 예전 앱은 이 칸을 몰라 보통 글로 보여 줍니다.
+  final CrewReply? reply;
 
   /// 서버 시각. 막 보낸 메시지는 서버가 시각을 정하기 전이라 null일 수 있습니다.
   final DateTime? createdAt;
