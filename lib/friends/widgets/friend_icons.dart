@@ -75,6 +75,9 @@ enum FriendIconKind {
 
   /// 친구 삭제(사람 하나와 -).
   personRemove,
+
+  /// 답장(왼쪽으로 꺾인 화살표).
+  reply,
 }
 
 class FriendIcon extends StatelessWidget {
@@ -106,6 +109,7 @@ class FriendIcon extends StatelessWidget {
     FriendIconKind.more ||
     FriendIconKind.report ||
     FriendIconKind.block ||
+    FriendIconKind.reply ||
     FriendIconKind.close => 1.5,
     FriendIconKind.plus => 1.8,
     FriendIconKind.check => 2.2,
@@ -309,6 +313,14 @@ class _FriendIconPainter extends CustomPainter {
           ..lineTo(15.1, 8.75)
           ..lineTo(17.5, 13)
           ..lineTo(5.5, 13);
+      case FriendIconKind.reply:
+        p
+          ..moveTo(9.5, 6.5)
+          ..lineTo(4.5, 11.5)
+          ..lineTo(9.5, 16.5)
+          ..moveTo(4.5, 11.5)
+          ..lineTo(13, 11.5)
+          ..cubicTo(16.9, 11.5, 19.5, 14.1, 19.5, 18);
       case FriendIconKind.block:
         p
           ..addOval(Rect.fromCircle(center: const Offset(12, 12), radius: 8.25))

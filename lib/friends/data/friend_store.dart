@@ -326,11 +326,15 @@ class FriendStore extends ChangeNotifier {
   }
 
   /// [person]을 신고합니다. 상대에게는 알려지지 않습니다.
+  /// 크루 채팅 메시지를 신고할 때는 [crewId]·[messageId]·[messageText]를 함께 줍니다.
   Future<void> report(
     PublicProfile person,
     ReportReason reason, {
     String detail = '',
     String? recordId,
+    String? crewId,
+    String? messageId,
+    String? messageText,
   }) async {
     final me = _require();
     final text = detail.trim();
@@ -343,6 +347,9 @@ class FriendStore extends ChangeNotifier {
             ? text.substring(0, FriendReport.maxDetail)
             : text,
         recordId: recordId,
+        crewId: crewId,
+        messageId: messageId,
+        messageText: messageText,
       ),
     );
   }

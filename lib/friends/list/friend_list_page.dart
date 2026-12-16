@@ -153,7 +153,17 @@ class _FriendListPageState extends State<FriendListPage> {
     }
   }
 
+  /// 차단 풀기는 한 번 묻고 풉니다(2026-12-16, 사용자 결정). 취소하거나 창 밖을 누르면 그대로 둡니다.
   Future<void> _unblock(PublicProfile person) async {
+    final ok = await showFriendSheet<bool>(
+      context,
+      (context) => _ConfirmSheet(
+        title: '${person.name} 님 차단을 풀까요?',
+        body: '크루 채팅에서 이 사람의 메시지가 다시 보여요. 친구로 돌아오지는 않아요.',
+        confirm: '차단 풀기',
+      ),
+    );
+    if (ok != true || !mounted) return;
     try {
       await _store.unblock(person.uid);
     } on FriendException catch (e) {

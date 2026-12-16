@@ -365,7 +365,8 @@ class CrewStore extends ChangeNotifier {
     return last;
   }
 
-  Future<void> send(String crewId, String text) async {
+  /// [replyTo]가 있으면 그 메시지에 단 답장으로 보냅니다(원래 글 앞부분을 함께 담음).
+  Future<void> send(String crewId, String text, {CrewMessage? replyTo}) async {
     final me = _require();
     final body = text.trim();
     if (body.isEmpty) return;
@@ -375,6 +376,7 @@ class CrewStore extends ChangeNotifier {
       body.length > CrewMessage.maxText
           ? body.substring(0, CrewMessage.maxText)
           : body,
+      reply: replyTo == null ? null : CrewReply.to(replyTo),
     );
   }
 
