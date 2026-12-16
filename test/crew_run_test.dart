@@ -308,7 +308,7 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    testWidgets('함께 시작 → 제목 → 대기실(팀장)', (tester) async {
+    testWidgets('크루 러닝 → 제목 → 대기실(팀장)', (tester) async {
       await tester.runAsync(setUpCrew);
       friends = FriendStore(backend: server, me: () => minji);
       store = storeFor(minji);
@@ -318,7 +318,7 @@ void main() {
         CrewRoomPage(id: crewId, friends: friends, store: store),
       );
 
-      await tester.tap(find.byTooltip('함께 시작'));
+      await tester.tap(find.byTooltip('크루 러닝'));
       await tester.pumpAndSettle();
       expect(find.text('최대 20명까지 함께 달릴 수 있어요'), findsOneWidget);
       expect(find.text('제목을 입력해주세요'), findsOneWidget);
@@ -402,7 +402,7 @@ void main() {
         tester,
         CrewRoomPage(id: crewId, friends: friends, store: store),
       );
-      await tester.tap(find.byTooltip('함께 시작'));
+      await tester.tap(find.byTooltip('크루 러닝'));
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField).last, '물빛광장 5 km');
       await tester.pump();
@@ -715,7 +715,7 @@ void main() {
         CrewRoomPage(id: crewId, friends: friends, store: store),
       );
 
-      await tester.tap(find.byTooltip('함께 시작'));
+      await tester.tap(find.byTooltip('크루 러닝'));
       await tester.pumpAndSettle();
       // 창 제목은 'OO 크루 러닝'이에요.
       expect(find.text('반포 저녁런 크루 러닝'), findsOneWidget);

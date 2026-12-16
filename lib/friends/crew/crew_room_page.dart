@@ -20,7 +20,7 @@ import 'crew_team_result_page.dart';
 /// 말풍선·카드를 길게 누르면 답장하기·신고하기·차단하기 창이 뜹니다(2026-12-16, 애플 심사: 채팅에 신고·차단 필요).
 /// 차단한 사람의 메시지는 내 화면에서만 가려서 보여 줍니다(모집 참여·초대 코드는 12-08 결정대로 차단을 따지지 않음).
 /// 방장이 나를 내보내면 '강제퇴장' 안내를 띄우고, 확인을 누르면 크루 목록으로 돌아갑니다.
-/// '함께 시작'으로 함께 달리기 모집을 열고, 채팅방의 모집 카드에서 참여합니다.
+/// '크루 러닝'으로 함께 달리기 모집을 열고, 채팅방의 모집 카드에서 참여합니다.
 class CrewRoomPage extends StatefulWidget {
   const CrewRoomPage({
     super.key,
@@ -690,7 +690,7 @@ class _CrewRoomPageState extends State<CrewRoomPage> {
     CrewMessageKind.share => m.text,
   };
 
-  /// 17-8 아래 입력 줄: 주황 '함께 시작', 테두리 입력 칸(높이 44), 둥근 보내기 버튼.
+  /// 17-8 아래 입력 줄: 주황 '크루 러닝', 테두리 입력 칸(높이 44), 둥근 보내기 버튼.
   Widget _composer() => Container(
     padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
     decoration: BoxDecoration(
@@ -702,10 +702,10 @@ class _CrewRoomPageState extends State<CrewRoomPage> {
       children: [
         Semantics(
           button: true,
-          label: '함께 시작',
+          label: '크루 러닝',
           excludeSemantics: true,
           child: Tooltip(
-            message: '함께 시작',
+            message: '크루 러닝',
             child: Material(
               color: AppColors.primary,
               shape: const StadiumBorder(),
@@ -726,7 +726,7 @@ class _CrewRoomPageState extends State<CrewRoomPage> {
                         ),
                         SizedBox(width: 6),
                         Text(
-                          '함께 시작',
+                          '크루 러닝',
                           style: TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w700,

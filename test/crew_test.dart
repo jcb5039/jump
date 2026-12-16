@@ -687,9 +687,7 @@ void main() {
       await tester.tap(find.text('나가기'));
       await tester.pumpAndSettle();
       expect(find.textContaining('김민지 님'), findsNothing);
-      await tester.tap(find.widgetWithText(FilledButton, '나가기'));
-      await tester.pumpAndSettle();
-      // 한 번 더 물어봐요.
+      // 가운데 창으로 한 번만 물어봐요(2026-12-16).
       expect(find.text('정말 나갈까요?'), findsOneWidget);
       await tester.tap(
         find.descendant(
@@ -741,7 +739,7 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('내보내기와 나가기는 한 번 더 묻고, 취소하면 그대로예요', (tester) async {
+    testWidgets('내보내기는 두 번, 나가기는 한 번 묻고, 취소하면 그대로예요', (tester) async {
       late String id;
       await tester.runAsync(() async {
         id = await crewStore.create('주말 LSD', [haeun]);
@@ -771,10 +769,8 @@ void main() {
       await tester.pumpAndSettle();
       expect(crews.crewById[id]!.members, contains(haeun.uid));
 
-      // 나가기: 두 번째 창에서 취소해도 그대로예요.
+      // 나가기: 확인 창에서 취소하면 그대로예요.
       await tester.tap(find.text('나가기'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(FilledButton, '나가기'));
       await tester.pumpAndSettle();
       expect(find.text('정말 나갈까요?'), findsOneWidget);
       await tester.tap(
@@ -943,11 +939,9 @@ void main() {
 
       await tester.tap(find.text('나가기'));
       await tester.pumpAndSettle();
-      expect(find.textContaining('혼자 남은 크루라'), findsOneWidget);
-      await tester.tap(find.widgetWithText(FilledButton, '나가기'));
-      await tester.pumpAndSettle();
-      // 한 번 더 물어봐요.
+      // 아래 창 없이 가운데 창으로 한 번만 물어봐요(2026-12-16).
       expect(find.text('정말 나갈까요?'), findsOneWidget);
+      expect(find.text('크루와 대화가 모두 지워져요.'), findsOneWidget);
       await tester.tap(
         find.descendant(
           of: find.byType(AlertDialog),
