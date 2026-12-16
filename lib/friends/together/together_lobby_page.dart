@@ -181,6 +181,7 @@ class _TogetherLobbyPageState extends State<TogetherLobbyPage> {
   static Future<void> _defaultStartRun(BuildContext context, Together t) async {
     final settings = ProfileSettings.instance;
     await settings.load();
+    final center = await lastKnownMapCenter();
     if (!context.mounted) return;
     runningLocationActive.value = true;
     try {
@@ -188,6 +189,7 @@ class _TogetherLobbyPageState extends State<TogetherLobbyPage> {
         MaterialPageRoute<void>(
           builder: (_) => RunningStartPage(
             togetherId: t.id,
+            initialCenter: center,
             // 약속의 목표(거리·시간·없음)를 혼자 달릴 때와 같은 방식으로 넘깁니다.
             options: RunningStartOptions(
               mode: t.goalMinutes > 0

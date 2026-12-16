@@ -299,6 +299,7 @@ class _CrewLobbyPageState extends State<CrewLobbyPage> {
   ) async {
     final settings = ProfileSettings.instance;
     await settings.load();
+    final center = await lastKnownMapCenter();
     if (!context.mounted) return;
     runningLocationActive.value = true;
     try {
@@ -306,6 +307,7 @@ class _CrewLobbyPageState extends State<CrewLobbyPage> {
         MaterialPageRoute<void>(
           builder: (_) => RunningStartPage(
             crewRun: link,
+            initialCenter: center,
             options: RunningStartOptions(
               mode: RunningMode.free,
               voiceGuide: settings.voice,
