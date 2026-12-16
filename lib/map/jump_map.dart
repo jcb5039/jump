@@ -125,8 +125,29 @@ class JumpMapController extends ValueNotifier<MapViewport?> {
         _JumpMapState._metersBetween(last, target) < followMeters) {
       return;
     }
-    _followed = target;
     await moveTo(target);
+  }
+
+  /// 지도가 만들어지기 전에 온 이동 요청. 지도가 만들어지면 [_applyPending]이 옮깁니다.
+  /// 예전에는 버려서, 러닝 화면이 열리자마자 온 첫 위치를 놓치고 10m 움직일 때까지
+  /// 지도가 기본 자리(서울 시청)에 머물렀습니다(2026-12-16).
+  (LatLng, double?)? _pending;
+
+  void _applyPending() {
+    final pending = _pending;
+    final map = _map;
+    if (pending == null || map == null) return;
+    _pending = null;
+    final (target, zoom) = pending;
+    _followed = target;
+    // 막 만들어진 지도라 움직이는 모습 없이 바로 옮깁니다.
+    unawaited(
+      map.moveCamera(
+        zoom == null
+            ? CameraUpdate.newLatLng(target)
+            : CameraUpdate.newLatLngZoom(target, zoom),
+      ),
+    );
   }
 
   /// 지도가 [_fit]을 맡겨 둡니다(지도가 만들어진 뒤에만 있음).
@@ -136,8 +157,14 @@ class JumpMapController extends ValueNotifier<MapViewport?> {
   Future<void> fitTo(List<LatLng> points) async => _fitter?.call(points);
 
   Future<void> moveTo(LatLng target, {double? zoom}) async {
+    final map = _map;
+    if (map == null) {
+      _pending = (target, zoom);
+      return;
+    }
+    _pending = null;
     _followed = target;
-    await _map?.animateCamera(
+    await map.animateCamera(
       zoom == null
           ? CameraUpdate.newLatLng(target)
           : CameraUpdate.newLatLngZoom(target, zoom),
@@ -602,6 +629,7 @@ class _JumpMapState extends State<JumpMap> {
       onMapCreated: (controller) {
         _map = controller;
         widget.controller._map = controller;
+        widget.controller._applyPending();
         widget.controller._fitter = (points) =>
             _fit(only: points, animate: true);
       },

@@ -50,6 +50,19 @@ part 'running_widgets.dart';
 
 enum _EndAction { save, keepRunning, discard }
 
+/// 대기실에서 러닝 화면을 열 때 지도가 처음부터 내 자리에서 뜨도록, 폰이 마지막으로 알던 위치를 돌려줍니다.
+/// 모르거나 오래 걸리면 null(지도는 기본 자리에서 열리고 첫 위치를 받으면 옮겨 갑니다).
+Future<LatLng?> lastKnownMapCenter() async {
+  try {
+    final last = await Geolocator.getLastKnownPosition().timeout(
+      const Duration(milliseconds: 300),
+    );
+    return last == null ? null : LatLng(last.latitude, last.longitude);
+  } catch (_) {
+    return null;
+  }
+}
+
 class RunningStartPage extends StatefulWidget {
   const RunningStartPage({
     super.key,
