@@ -181,19 +181,15 @@ class _CrewInfoDrawerState extends State<CrewInfoDrawer> {
     final me = _store.me?.uid;
     final owner = me != null && _crew.isOwner(me);
     final next = _ordered.where((u) => u != me).firstOrNull;
-    final ok = await _confirm(
-      '${_crew.name}에서 나갈까요?',
-      !owner
-          ? '나가면 채팅방에 안내가 남아요. 다시 들어오려면 초대를 받아야 해요.'
-          : next == null
-          ? '혼자 남은 크루라 나가면 크루와 대화가 모두 지워져요.'
-          : '나가면 가장 오래된 멤버인 ${_store.nameOf(next)} 님이 크루장이 돼요.',
-      '나가기',
-    );
-    if (ok != true || !mounted) return;
+    // 나가기는 가운데 창으로 한 번만 묻습니다(2026-12-16 사용자 결정, 예전에는 아래 창 뒤에 한 번 더 물음).
+    // 크루장이 나가면 누가 크루장이 되는지는 이 창에서 알려 줍니다.
     final sure = await _confirmAgain(
       '정말 나갈까요?',
-      owner && next == null ? '크루와 대화가 모두 지워져요.' : '나가면 다시 초대를 받아야 들어올 수 있어요.',
+      !owner
+          ? '나가면 다시 초대를 받아야 들어올 수 있어요.'
+          : next == null
+          ? '크루와 대화가 모두 지워져요.'
+          : '나가면 ${_store.nameOf(next)} 님이 크루장이 돼요. 다시 들어오려면 초대를 받아야 해요.',
       '나가기',
     );
     if (!sure || _busy) return;
