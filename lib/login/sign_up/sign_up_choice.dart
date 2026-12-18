@@ -240,7 +240,8 @@ class _SocialLoginButtonsState extends State<SocialLoginButtons> {
       ],
       _SocialButton(
         label: '카카오로 ${widget.verb}',
-        icon: const Icon(Icons.chat_bubble, size: 18, color: _kakaoText),
+        // 카카오 디자인 가이드: 공식 말풍선 그림만 쓰고 모양·비율·색을 바꾸지 않습니다.
+        icon: Image.asset('assets/images/kakao_symbol.png', width: 18),
         background: _kakaoYellow,
         foreground: _kakaoText,
         onPressed: () => _social('카카오', _store.loginWithKakao),

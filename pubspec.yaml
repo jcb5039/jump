@@ -104,6 +104,8 @@ flutter:
     - docs/terms-of-service.md
     - docs/privacy-policy.md
     - docs/location-terms.md
+    # 카카오 공식 말풍선(카카오 개발자 사이트 리소스에서 잘라 냄, 모양·비율 그대로).
+    - assets/images/kakao_symbol.png
 
   # To add assets to your application, add an assets section, like this:
   # assets:
