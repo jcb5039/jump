@@ -185,7 +185,29 @@ void main() {
     expect(store.isLoggedIn, isFalse);
   });
 
-  testWidgets('아이폰 Apple로 시작하기: 처음이면 이메일 없이 이름부터 받아요', (tester) async {
+  test('애플이 이름을 알려 주지 않으면 닉네임을 이름으로 저장해요', () async {
+    backend.appleName = '';
+    final store = open();
+    expect(await store.loginWithApple(), SocialLoginResult.needsProfile);
+    expect(store.signingUpWithApple, isTrue);
+    expect(store.socialName, '');
+    await store.completeSocialProfile(
+      RegistrationData(
+        name: store.socialName,
+        email: '',
+        id: profile.id,
+        password: '',
+        age: profile.age,
+        gender: profile.gender,
+        weight: profile.weight,
+      ),
+    );
+    expect(store.current?.name, profile.id);
+  });
+
+  testWidgets('아이폰 Apple로 시작하기: 이름을 다시 묻지 않고 닉네임부터 받아요(01 / 02)', (
+    tester,
+  ) async {
     debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
     addTearDown(() => debugDefaultTargetPlatformOverride = null);
     tester.view.physicalSize = const Size(390, 844);
@@ -198,8 +220,11 @@ void main() {
     await tester.runAsync(() => Future<void>.delayed(Duration.zero));
     await tester.pumpAndSettle();
     await agreeTerms(tester);
-    expect(find.byType(BasicInfoPage), findsOneWidget);
+    expect(find.byType(BasicInfoPage), findsNothing);
+    expect(find.byType(AccountPage), findsOneWidget);
+    expect(find.text('NAME'), findsNothing);
     expect(find.text('EMAIL'), findsNothing);
+    expect(find.text('01 / 02', findRichText: true), findsOneWidget);
     debugDefaultTargetPlatformOverride = null;
   });
 

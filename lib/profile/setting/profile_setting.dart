@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:path_provider/path_provider.dart';
 
@@ -289,6 +290,12 @@ class ProfileSettingPage extends StatelessWidget {
                   settings.stretch,
                   (v) => settings.update(() => settings.stretch = v),
                 ),
+                // 애플 규칙: HealthKit을 쓰면 화면에서 알려야 해요(아이폰만, 워치 심박에만 씀).
+                if (defaultTargetPlatform == TargetPlatform.iOS)
+                  _row(
+                    'Apple 건강 (HealthKit)',
+                    subtitle: '애플워치로 달릴 때 Apple 건강에서 심박을 읽어 워치에 보여줘요. 건강 앱에 기록은 저장하지 않아요',
+                  ),
                 // 값은 서버(친구 공유 설정)에 있어 이 스위치만 따로 불러옵니다. 처음은 켜짐.
                 if (FriendsFeature.available)
                   RecordShareSwitch(
