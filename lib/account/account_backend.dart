@@ -30,8 +30,12 @@ class BackendUser {
     required this.email,
     required this.emailVerified,
     this.social = false,
+    this.name = '',
   });
   final String uid, email;
+
+  /// 로그인한 회사가 알려 준 이름. Apple은 처음 가입할 때만 알려 주고, 사용자가 지울 수도 있어 비어 있을 수 있습니다.
+  final String name;
   final bool emailVerified;
 
   /// 카카오·구글처럼 다른 회사 계정으로 가입한 계정. 비밀번호가 없고 이메일 인증도 하지 않습니다.
@@ -136,6 +140,7 @@ class FirebaseAccountBackend implements AccountBackend {
     email: u.email ?? '',
     emailVerified: u.emailVerified,
     social: _isSocialUid(u.uid) || _socialProvider(u) != null,
+    name: u.displayName ?? '',
   );
 
   /// 구글·애플로만 로그인하는 계정이면 그 방법. 비밀번호도 있는 계정은 이메일 계정으로 봅니다.
@@ -313,9 +318,10 @@ class FirebaseAccountBackend implements AccountBackend {
     }
   }
 
-  /// 애플 로그인 창에서 가져올 정보. 이름은 가입 단계에서 따로 받으므로 이메일만 요청합니다.
-  static AppleAuthProvider get _appleProvider =>
-      AppleAuthProvider()..addScope('email');
+  /// 애플 로그인 창에서 가져올 정보. 애플 규칙상 이름을 다시 묻지 않으므로 이름도 함께 받습니다.
+  static AppleAuthProvider get _appleProvider => AppleAuthProvider()
+    ..addScope('email')
+    ..addScope('name');
 
   /// 애플 로그인 창을 사용자가 닫았는지.
   static bool _appleCancelled(FirebaseAuthException e) =>

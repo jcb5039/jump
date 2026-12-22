@@ -92,6 +92,9 @@ class FakeAccountBackend implements AccountBackend {
   /// 애플 로그인 결과로 쓸 이메일(이메일 가리기를 고르면 애플이 만든 주소). null이면 창을 닫은 것으로 봅니다.
   String? appleEmail = 'abc123@privaterelay.appleid.com';
 
+  /// 애플이 알려 주는 이름(사용자가 지우면 빈칸).
+  String appleName = '김애플';
+
   @override
   Future<BackendUser?> signInWithApple() async {
     final email = appleEmail;
@@ -100,7 +103,14 @@ class FakeAccountBackend implements AccountBackend {
     final user = _users[key] ??= _FakeUser('uid-${++_seq}', email, '', true);
     _apple.add(user.uid);
     _current = user;
-    return _view(user);
+    final view = _view(user);
+    return BackendUser(
+      uid: view.uid,
+      email: view.email,
+      emailVerified: view.emailVerified,
+      social: view.social,
+      name: appleName,
+    );
   }
 
   /// 애플로 가입한 계정(uid).

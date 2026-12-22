@@ -13,8 +13,12 @@ class AccountPage extends StatefulWidget {
     this.email = '',
     this.store,
     this.social = false,
+    this.skippedName = false,
   });
   final String name, email;
+
+  /// Apple로 가입하는 중이라 이름 단계를 건너뛰었는지. 단계 표시가 01 / 02로 바뀝니다.
+  final bool skippedName;
 
   /// 소셜 로그인으로 가입하는 중이면 비밀번호를 받지 않습니다(로그인은 카카오로 합니다).
   final bool social;
@@ -77,6 +81,7 @@ class _AccountPageState extends State<AccountPage> {
           email: widget.email,
           id: id.text.trim(),
           password: widget.social ? '' : password.text,
+          skippedName: widget.skippedName,
         ),
       ),
     );
@@ -91,7 +96,8 @@ class _AccountPageState extends State<AccountPage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SignupHeading(
-            step: 2,
+            step: widget.skippedName ? 1 : 2,
+            total: widget.skippedName ? 2 : 3,
             title: 'ACCOUNT',
             description: widget.social
                 ? '친구와 크루에게 보일 닉네임을 정해주세요'

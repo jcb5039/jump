@@ -8,6 +8,7 @@ import '../../design_system/app_colors.dart';
 import '../../design_system/inline_notice.dart';
 import '../../friends/data/dev_functions.dart';
 import '../auth_ui/auth_ui.dart';
+import 'account.dart';
 import 'basic_info.dart';
 import 'terms_consent.dart';
 
@@ -196,6 +197,7 @@ class _SocialLoginButtonsState extends State<SocialLoginButtons> {
   }
 
   /// 소셜 로그인으로 처음 들어온 사람: 이름 → 닉네임 → 나이·성별·체중을 받고 프로필을 만듭니다.
+  /// Apple은 이름을 이미 알려 주므로(애플 규칙상 다시 묻지 않음) 이름 단계를 건너뛰고 그 이름을 씁니다.
   /// 중간에 나가거나 저장하지 못하면 로그인을 풀어 처음 상태로 돌립니다.
   /// [name]은 누른 소셜 버튼입니다(가입하지 못하면 그 버튼 아래에 알립니다).
   Future<void> _socialProfile(String name) async {
@@ -203,7 +205,14 @@ class _SocialLoginButtonsState extends State<SocialLoginButtons> {
       context,
       MaterialPageRoute(
         builder: (_) => TermsConsentPage(
-          next: (_) => BasicInfoPage(store: widget.store, social: true),
+          next: (_) => _store.signingUpWithApple
+              ? AccountPage(
+                  name: _store.socialName,
+                  store: widget.store,
+                  social: true,
+                  skippedName: true,
+                )
+              : BasicInfoPage(store: widget.store, social: true),
         ),
       ),
     );

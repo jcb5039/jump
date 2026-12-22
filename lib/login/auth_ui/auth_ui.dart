@@ -97,8 +97,11 @@ class SignupHeading extends StatelessWidget {
     required this.step,
     required this.title,
     required this.description,
+    this.total = 3,
   });
-  final int step;
+
+  /// 지금 단계와 전체 단계 수. Apple로 가입하면 이름 단계가 없어 2단계입니다.
+  final int step, total;
   final String title, description;
   @override
   Widget build(BuildContext context) => Column(
@@ -132,7 +135,7 @@ class SignupHeading extends StatelessWidget {
                   ),
                 ),
                 TextSpan(
-                  text: ' / 03',
+                  text: ' / 0$total',
                   style: authLabelStyle.copyWith(color: AppColors.textTertiary),
                 ),
               ],

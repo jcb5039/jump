@@ -12,8 +12,12 @@ class RunningInfoPage extends StatefulWidget {
     this.email = '',
     this.id = '',
     this.password = '',
+    this.skippedName = false,
   });
   final String name, email, id, password;
+
+  /// Apple로 가입하는 중이라 이름 단계를 건너뛰었는지. 단계 표시가 02 / 02로 바뀝니다.
+  final bool skippedName;
   @override
   State<RunningInfoPage> createState() => _RunningInfoPageState();
 }
@@ -141,8 +145,9 @@ class _RunningInfoPageState extends State<RunningInfoPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const SignupHeading(
-            step: 3,
+          SignupHeading(
+            step: widget.skippedName ? 2 : 3,
+            total: widget.skippedName ? 2 : 3,
             title: 'RUNNING\nINFORMATION',
             description: '정확한 칼로리 계산을 위해 필요해요',
           ),

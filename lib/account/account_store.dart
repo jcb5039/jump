@@ -118,6 +118,13 @@ class AccountStore extends ChangeNotifier {
   /// 로그인한 계정의 로그인 방법. 회원 탈퇴 화면이 본인 확인 방법을 고르는 데 씁니다.
   LoginMethod? get loginMethod => isLoggedIn ? backend.loginMethod : null;
 
+  /// 소셜 로그인으로 가입하는 중인 계정이 Apple 계정인지. Apple은 이름을 다시 묻지 않습니다.
+  bool get signingUpWithApple =>
+      _user != null && !isLoggedIn && backend.loginMethod == LoginMethod.apple;
+
+  /// 가입하는 중인 소셜 계정의 회사가 알려 준 이름(없으면 빈칸).
+  String get socialName => _user?.name ?? '';
+
   /// 로그인한 사용자의 서버 계정 번호. 친구 기능이 서버에서 나를 가리킬 때 씁니다.
   String? get uid => isLoggedIn ? _user!.uid : null;
 
@@ -409,8 +416,12 @@ class AccountStore extends ChangeNotifier {
       throw const AuthException('로그인이 필요해요');
     }
     final id = data.id.trim();
+    // Apple은 이름을 알려 주지 않을 수도 있어요(다시 묻지 않음). 서버는 빈 이름을 받지 않으므로 그때는 닉네임을 씁니다.
+    var name = data.name.trim();
+    if (name.isEmpty) name = id;
+    if (name.length > 30) name = name.substring(0, 30);
     final profile = <String, Object?>{
-      'name': data.name.trim(),
+      'name': name,
       'email': user.email,
       'id': id,
       'age': data.age,
